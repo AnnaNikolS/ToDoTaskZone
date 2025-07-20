@@ -1,0 +1,34 @@
+# === Xcode / macOS ===
+
+## User settings (не коммитить)
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+## Общие IDE-файлы
+.DS_Store
+*.swp
+
+## Бинарники / билды
+DerivedData/
+build/
+
+# === Swift Package Manager ===
+
+.build/
+.swiftpm/xcode/package.xcworkspace/
+.swiftpm/xcode/xcuserdata/
+
+# === Firebase ===
+
+# Не коммитим файл с токенами
+GoogleService-Info.plist
+
+# === Logs ===
+
+*.log
+
+# === Xcode Preview / Playgrounds ===
+
+.playground/
+.timeline/

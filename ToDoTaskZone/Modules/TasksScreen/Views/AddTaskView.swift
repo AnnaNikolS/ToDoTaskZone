@@ -37,10 +37,28 @@ struct AddTaskView: View {
                             Text(p.rawValue).tag(p)
                         }
                     }
-                    
-                    Picker("Category", selection: $category) {
-                        ForEach(Category.allCases) { c in
-                            Text(c.rawValue).tag(c)
+                    HStack {
+                        Text("Category")
+                        Spacer()
+                        Menu {
+                            ForEach(Category.allCases) { c in
+                                Button {
+                                    category = c
+                                } label: {
+                                    Label(c.rawValue, systemImage: c.iconName)
+                                        .foregroundColor(c.color)
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: category.iconName)
+                                Text(category.rawValue)
+                            }
+                            .foregroundColor(category.color)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 6)
+                            .background(category.color.opacity(0.1))
+                            .cornerRadius(8)
                         }
                     }
                 }

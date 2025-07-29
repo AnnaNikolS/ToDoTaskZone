@@ -11,7 +11,6 @@ struct CalendarGridView: View {
     
     // MARK: - Properties
     @ObservedObject var viewModel: CalendarGridViewModel
-    
     private let dayComponentSize: CGFloat = 40
     private let circleSize: CGFloat = 8
     
@@ -28,14 +27,11 @@ struct CalendarGridView: View {
                 }
             }
             .padding(.bottom, 5)
-            
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 15) {
-                
                 ForEach(0..<viewModel.firstDayOfWeek, id: \.self) { _ in
                     Color.clear
                         .frame(height: dayComponentSize)
                 }
-                
                 ForEach(viewModel.days, id: \.self) { date in
                     dayView(for: date)
                 }
@@ -45,7 +41,11 @@ struct CalendarGridView: View {
     
     // MARK: - Private Methods
     private func dayView(for date: Date) -> some View {
-        VStack {
+        let isToday = Calendar.current.isDateInToday(date)
+        let isSelected = viewModel.selectedDate != nil && Calendar.current.isDate(date, inSameDayAs: viewModel.selectedDate!)
+        let showSelection = isSelected && !isToday
+        
+        return VStack {
             Text("\(Calendar.current.component(.day, from: date))")
                 .font(.headline)
                 .foregroundStyle(.white)
@@ -54,8 +54,21 @@ struct CalendarGridView: View {
                 .foregroundStyle(circleColor(for: date))
         }
         .frame(width: dayComponentSize, height: dayComponentSize + 10)
-        .background(Calendar.current.isDate(date, inSameDayAs: Date()) ? Color.black.opacity(0.15) : Color.clear)
+        .background(
+            Group {
+                if showSelection {
+                    Color.white.opacity(0.15)
+                } else if isToday {
+                    Color.black.opacity(0.15)
+                } else {
+                    Color.clear
+                }
+            }
+        )
         .cornerRadius(8)
+        .onTapGesture {
+            viewModel.selectDate(date)
+        }
     }
     
     private func circleColor(for date: Date) -> Color {

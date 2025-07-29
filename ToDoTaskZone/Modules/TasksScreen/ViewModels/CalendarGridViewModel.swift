@@ -11,6 +11,7 @@ import CoreData
 final class CalendarGridViewModel: ObservableObject {
     // MARK: - Properties
     @Published var currentDate: Date
+    @Published var selectedDate: Date? = nil
     @Published var tasks: [TaskEntity]
     
     private let calendar = Calendar.current
@@ -57,5 +58,14 @@ final class CalendarGridViewModel: ObservableObject {
         guard let weekInterval = calendar.dateInterval(of: .weekOfMonth, for: currentDate) else { return [] }
         let startOfWeek = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: weekInterval.start))!
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: startOfWeek) }
+    }
+    
+    func selectDate(_ date: Date) {
+        if let selected = selectedDate,
+           calendar.isDate(selected, inSameDayAs: date) {
+            selectedDate = nil
+        } else {
+            selectedDate = date
+        }
     }
 }

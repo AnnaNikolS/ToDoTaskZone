@@ -11,6 +11,7 @@ struct TasksView: View {
     // MARK: - Properties
     @EnvironmentObject var tasksViewModel: TasksViewModel
     @StateObject private var calendarViewModel = CalendarGridViewModel(currentDate: Date(), tasks: [])
+    @State private var showCompletedTasks = false
     
     // MARK: - Body
     var body: some View {
@@ -25,13 +26,22 @@ struct TasksView: View {
                         .onChange(of: tasksViewModel.tasks) { newTasks in
                             calendarViewModel.tasks = newTasks
                         }
-                    
+                        .onChange(of: tasksViewModel.showMiniCalendar) { _ in
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                calendarViewModel.currentDate = Date()
+                            }
+                        }
                     SearchBar(text: $tasksViewModel.searchText)
                         .padding(.horizontal)
-                    
+                    Picker("Task Type", selection: $showCompletedTasks) {
+                        Text("Active").tag(false)
+                        Text("Completed").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal)
                     ForEach(Priority.allCases, id: \.self) { priority in
-                        let sectionTasks = tasksViewModel.filteredTasks()
-                            .filter { $0.priority == priority }
+                        let sectionTasks = tasksForSelectedDate
+                            .filter { $0.priority == priority && $0.completed == showCompletedTasks }
                         if !sectionTasks.isEmpty {
                             taskSectionView(
                                 title: priority.rawValue.uppercased(),
@@ -55,11 +65,10 @@ struct TasksView: View {
                               ? "chevron.down.circle.fill"
                               : "chevron.up.circle.fill")
                         .resizable()
-                        .frame(width: 24, height: 24)
+                        .frame(width: 27, height: 27)
                         .foregroundStyle(Color(UIColor.legendTextColor))
                     }
                 }
-                
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         tasksViewModel.isAddTaskVisible.toggle()
@@ -67,7 +76,7 @@ struct TasksView: View {
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .resizable()
-                            .frame(width: 24, height: 24)
+                            .frame(width: 27, height: 27)
                     }
                     .sheet(isPresented: $tasksViewModel.isAddTaskVisible) {
                         AddTaskView()
@@ -112,6 +121,19 @@ struct TasksView: View {
         case .core:  return .purple
         case .quick: return .blue
         case .low:   return .gray
+        }
+    }
+    
+    private var dateToShow: Date {
+        calendarViewModel.selectedDate ?? calendarViewModel.currentDate
+    }
+    
+    private var tasksForSelectedDate: [TaskEntity] {
+        tasksViewModel.filteredTasks().filter { task in
+            if let date = task.date {
+                return Calendar.current.isDate(date, inSameDayAs: dateToShow)
+            }
+            return false
         }
     }
 }

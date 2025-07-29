@@ -11,9 +11,13 @@ struct TaskRowView: View {
     // MARK: - Properties
     @ObservedObject var viewModel: TaskRowViewModel
     
+    @State private var isDisappearing = false
+    @State private var showCheckmark = false
+    
     // MARK: - Body
     var body: some View {
         HStack {
+            let category = viewModel.task.category
             VStack(alignment: .leading, spacing: 8) {
                 Text(viewModel.task.title ?? "No Title")
                     .font(.title2)
@@ -22,34 +26,43 @@ struct TaskRowView: View {
                     .foregroundStyle(.gray)
                     .padding(.vertical, -4)
                 HStack(spacing: 4) {
-                    Image(systemName: "book.fill")
-                        .foregroundStyle(.blue)
-                    Text(viewModel.task.category.rawValue)
+                    Image(systemName: category.iconName)
+                        .foregroundStyle(category.color)
+                    Text(category.rawValue)
                         .font(.subheadline)
-                        .foregroundColor(.blue)
+                        .foregroundColor(category.color)
                 }
                 .padding(4)
-                .background(.blue.opacity(0.1))
+                .background(category.color.opacity(0.1))
                 .cornerRadius(4)
             }
-            
             Spacer()
-            
-            if !viewModel.isCompleted {
+            if !viewModel.isCompleted && !showCheckmark {
                 Button {
-                    withAnimation {
-                        viewModel.completeTask()
+                    withAnimation(.spring(response: 0.4)) {
+                        showCheckmark = true
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                        withAnimation(.easeInOut(duration: 0.5)) {
+                            isDisappearing = true
+                        }
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+                        withAnimation {
+                            viewModel.completeTask()
+                        }
                     }
                 } label: {
-                    Image(systemName: "circle")
-                        .font(.title2)
+                    Image(systemName: "checkmark.circle")
+                        .font(.title)
+                        .foregroundColor(.gray)
                 }
             } else {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.title2)
+                    .font(.title)
                     .foregroundColor(.green)
+                    .transition(.scale)
             }
-            
             Button(role: .destructive) {
                 viewModel.showAlert = true
             } label: {
@@ -67,6 +80,11 @@ struct TaskRowView: View {
         .padding(12)
         .background(Color(UIColor.secondarySystemBackground))
         .cornerRadius(12)
+        .opacity(isDisappearing ? 0 : 1)
+        .scaleEffect(isDisappearing ? 0.95 : 1)
+        .animation(.easeInOut(duration: 0.5), value: isDisappearing)
+        .transition(.asymmetric(insertion: .opacity.combined(with: .scale),
+                                removal: .opacity.combined(with: .scale)))
     }
 }
 

@@ -1,0 +1,69 @@
+//
+//  MiniCalendarGridView.swift
+//  ToDoTaskZone
+//
+//  Created by Анна Сосницкая on 28.07.2025.
+//
+
+import SwiftUI
+
+struct MiniCalendarGridView: View {
+    // MARK: - Properties
+    @ObservedObject var viewModel: CalendarGridViewModel
+    private let dayComponentSize: CGFloat = 40
+    private let circleSize: CGFloat = 8
+    
+    // MARK: - Body
+    var body: some View {
+        VStack {
+            HStack {
+                ForEach(viewModel.weekdaysArray.indices, id: \.self) { index in
+                    let weekday = viewModel.weekdaysArray[index]
+                    Text(weekday)
+                        .frame(maxWidth: .infinity)
+                        .font(.subheadline)
+                        .foregroundColor(Color(UIColor.systemGray5))
+                }
+            }
+            .padding(.bottom, 5)
+            
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 15) {
+                ForEach(viewModel.currentWeekDates, id: \.self) { date in
+                    dayView(for: date)
+                }
+            }
+        }
+    }
+    
+    // MARK: - Private Methods
+    private func dayView(for date: Date) -> some View {
+        VStack {
+            Text("\(Calendar.current.component(.day, from: date))")
+                .font(.headline)
+                .foregroundStyle(.white)
+            Circle()
+                .frame(width: circleSize)
+                .foregroundStyle(circleColor(for: date))
+        }
+        .frame(width: dayComponentSize, height: dayComponentSize + 10)
+        .background(Calendar.current.isDate(date, inSameDayAs: Date()) ? Color.black.opacity(0.15) : Color.clear)
+        .cornerRadius(8)
+    }
+    
+    private func circleColor(for date: Date) -> Color {
+        let tasks = viewModel.tasksForDate(date)
+        if tasks.isEmpty {
+            return .clear
+        } else if !tasks.contains(where: { !($0.completed) }) {
+            return .green.opacity(0.7)
+        } else {
+            return .white.opacity(0.7) 
+        }
+    }
+}
+
+#Preview {
+    let mockTasks: [TaskEntity] = []
+    let viewModel = CalendarGridViewModel(currentDate: Date(), tasks: mockTasks)
+    return MiniCalendarGridView(viewModel: viewModel)
+}

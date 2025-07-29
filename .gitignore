@@ -13,6 +13,18 @@
 DerivedData/
 build/
 
+# === Core Data ===
+
+# SQLite-файлы, созданные Core Data
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Временные или mock-хранилища 
+*.momd
+*.mom
+*.plist~  # старые версии модели
+
 # === Swift Package Manager ===
 
 .build/
@@ -24,6 +36,10 @@ build/
 # Не коммитим файл с токенами
 GoogleService-Info.plist
 
+# Auth state persistence (иногда Firebase сохраняет session state)
+firebase.json
+firebase-debug.log
+
 # === Logs ===
 
 *.log
@@ -32,3 +48,4 @@ GoogleService-Info.plist
 
 .playground/
 .timeline/
+

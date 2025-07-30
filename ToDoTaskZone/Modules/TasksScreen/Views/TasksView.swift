@@ -10,7 +10,7 @@ import SwiftUI
 struct TasksView: View {
     // MARK: - Properties
     @EnvironmentObject var tasksViewModel: TasksViewModel
-    @StateObject private var calendarViewModel = CalendarGridViewModel(currentDate: Date(), tasks: [])
+    @ObservedObject var calendarViewModel: CalendarGridViewModel
     @State private var showCompletedTasks = false
     
     // MARK: - Body
@@ -140,8 +140,13 @@ struct TasksView: View {
 
 #Preview {
     let vc = TasksViewModel()
-    TasksView()
-        .environmentObject(vc)
-        .environment(\.managedObjectContext,
-                      PersistenceController.shared.container.viewContext)
+    TasksView(
+        calendarViewModel: CalendarGridViewModel(
+            currentDate: Date(),
+            tasks: []
+        )
+    )
+    .environmentObject(vc)
+    .environment(\.managedObjectContext,
+                  PersistenceController.shared.container.viewContext)
 }

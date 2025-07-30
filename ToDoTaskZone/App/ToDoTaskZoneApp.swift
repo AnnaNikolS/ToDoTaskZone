@@ -10,12 +10,11 @@ import SwiftUI
 @main
 struct TaskZoneApp: App {
     let persistenceController = PersistenceController.shared
-
+    
     var body: some Scene {
         WindowGroup {
-            TasksView()
+            TaskMainView()
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
-                .environmentObject(TasksViewModel())
         }
     }
 }

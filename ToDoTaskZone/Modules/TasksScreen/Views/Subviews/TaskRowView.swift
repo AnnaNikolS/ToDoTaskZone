@@ -19,10 +19,10 @@ struct TaskRowView: View {
         HStack {
             let category = viewModel.task.category
             VStack(alignment: .leading, spacing: 8) {
-                Text(viewModel.task.title ?? "No Title")
+                Text(viewModel.task.title?.isEmpty == false ? viewModel.task.title! : "No title")
                     .font(.title2)
                     .padding(.vertical, -4)
-                Text(viewModel.task.details ?? "No Details")
+                Text(viewModel.task.details?.isEmpty == false ? viewModel.task.details! : "No details")
                     .foregroundStyle(.gray)
                     .padding(.vertical, -4)
                 HStack(spacing: 4) {

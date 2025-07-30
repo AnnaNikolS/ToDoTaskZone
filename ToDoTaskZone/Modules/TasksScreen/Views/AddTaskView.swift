@@ -56,9 +56,10 @@ struct AddTaskView: View {
                             }
                             .foregroundColor(category.color)
                             .padding(.horizontal, 8)
-                            .padding(.vertical, 6)
+                            .padding(.vertical, 8)
                             .background(category.color.opacity(0.1))
                             .cornerRadius(8)
+                            .frame(height: 36)
                         }
                     }
                 }

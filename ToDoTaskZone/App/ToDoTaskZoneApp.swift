@@ -8,10 +8,14 @@
 import SwiftUI
 
 @main
-struct ToDoTaskZoneApp: App {
+struct TaskZoneApp: App {
+    let persistenceController = PersistenceController.shared
+
     var body: some Scene {
         WindowGroup {
-            TaskMainView()
+            TasksView()
+                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                .environmentObject(TasksViewModel())
         }
     }
 }

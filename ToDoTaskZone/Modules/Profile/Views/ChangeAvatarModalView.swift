@@ -9,11 +9,13 @@ import SwiftUI
 import PhotosUI
 
 struct ChangeAvatarModalView: View {
+    // MARK: - Properties
     @Binding var isPresented: Bool
-    @AppStorage("avatarImageData") private var avatarImageData: Data?
+    @ObservedObject var manager = UserProfileManager.shared
     @State private var selectedItem: PhotosPickerItem?
     @State private var animateContent = false
-
+    
+    // MARK: - Body
     var body: some View {
         ZStack {
             Color.black.opacity(animateContent ? 0.7 : 0.0)
@@ -21,34 +23,48 @@ struct ChangeAvatarModalView: View {
                 .onTapGesture {
                     closeModal()
                 }
-
-            VStack(spacing: 20) {
+            VStack(spacing: 10) {
                 Text("Change account image")
                     .font(.headline)
-                    .foregroundColor(.white)
-
+                    .foregroundColor(Color(UIColor.legendTextColor))
+                    .padding(.bottom, 8)
                 PhotosPicker(selection: $selectedItem, matching: .images) {
                     Text("Choose Image")
                         .foregroundColor(.white)
-                        .padding(.horizontal, 24)
+                        .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(Color.purple)
+                        .background(Color.blue)
                         .cornerRadius(8)
                 }
-
-                HStack {
-                    Button("Cancel") {
-                        closeModal()
-                    }
-                    .foregroundColor(.gray)
-                    .padding(.horizontal, 70)
+                .padding(.horizontal, 16)
+                Button(action: {
+                    deleteImage()
+                }) {
+                    Text("Delete Image")
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(Color.red)
+                        .cornerRadius(8)
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 16)
+                Button(action: {
+                    closeModal()
+                }) {
+                    Text("Cancel")
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(Color(UIColor.systemGray3))
+                        .cornerRadius(8)
+                        .padding(.horizontal, 16)
+                }
             }
             .padding()
             .background(Color(.secondarySystemBackground))
             .cornerRadius(12)
             .padding(.horizontal, 40)
+            .frame(maxWidth: .infinity)
             .opacity(animateContent ? 1 : 0)
             .scaleEffect(animateContent ? 1 : 0.9)
             .onAppear {
@@ -64,16 +80,22 @@ struct ChangeAvatarModalView: View {
         }
         .transition(.opacity)
     }
-
+    
+    // MARK: - Private Methods
     private func loadImage(from item: PhotosPickerItem) {
         Task {
             if let data = try? await item.loadTransferable(type: Data.self) {
-                avatarImageData = data
+                manager.updateAvatar(data)
                 closeModal()
             }
         }
     }
-
+    
+    private func deleteImage() {
+        manager.updateAvatar(nil)
+        closeModal()
+    }
+    
     private func closeModal() {
         withAnimation(.easeInOut(duration: 0.25)) {
             animateContent = false

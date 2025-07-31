@@ -8,14 +8,17 @@
 import SwiftUI
 
 struct ProfileRow: View, Identifiable {
+    // MARK: - Properties
     let id = UUID()
     var icon: String
     var title: String
-
+    
+    // MARK: - Body
     var body: some View {
         HStack {
             Image(systemName: icon)
                 .foregroundColor(Color(.legendTextColor))
+                .frame(width: 24)
             Text(title)
                 .foregroundColor(Color(.legendTextColor))
             Spacer()

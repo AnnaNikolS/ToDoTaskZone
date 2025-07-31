@@ -1,5 +1,5 @@
 //
-//  GradientAvatarView.swift
+//  AvatarView.swift
 //  ToDoTaskZone
 //
 //  Created by Анна Сосницкая on 30.07.2025.
@@ -7,15 +7,18 @@
 
 import SwiftUI
 
-struct GradientAvatarView: View {
-    @AppStorage("avatarImageData") private var avatarImageData: Data?
+struct AvatarView: View {
+    // MARK: - Properties
+    @ObservedObject var manager = UserProfileManager.shared
     
+    // MARK: - Body
     var body: some View {
         Group {
-            if let data = avatarImageData, let uiImage = UIImage(data: data) {
-                Image(uiImage: uiImage)
+            if let data = manager.profile?.avatarImage, let image = UIImage(data: data) {
+                Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
+                    .clipShape(Circle())
             } else {
                 RadialGradient(
                     gradient: Gradient(colors: [.pink, .purple, .blue]),
@@ -28,7 +31,6 @@ struct GradientAvatarView: View {
                         .resizable()
                         .scaledToFit()
                 )
-                
             }
         }
         .clipShape(Circle())
@@ -37,5 +39,5 @@ struct GradientAvatarView: View {
 }
 
 #Preview {
-    GradientAvatarView()
+    AvatarView()
 }

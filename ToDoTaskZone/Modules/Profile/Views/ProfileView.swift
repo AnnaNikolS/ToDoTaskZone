@@ -8,10 +8,12 @@
 import SwiftUI
 
 struct ProfileView: View {
+    // MARK: - Properties
     @State private var showChangeNameModal = false
     @State private var showChangeAvatarModal = false
-    @AppStorage("accountName") private var accountName: String = "Anna Sosnitskaya"
+    @StateObject private var manager = UserProfileManager.shared
     
+    // MARK: - Body
     var body: some View {
         ZStack {
             NavigationStack {
@@ -19,41 +21,36 @@ struct ProfileView: View {
                     VStack(spacing: 24) {
                         // MARK: - Avatar + Name
                         VStack(spacing: 8) {
-                            GradientAvatarView()
+                            AvatarView()
                                 .frame(width: 80, height: 80)
                                 .padding(.bottom)
-
-                            Text(accountName)
+                            Text(manager.profile?.name ?? "Your Name")
                                 .font(.title2.bold())
                                 .foregroundColor(Color(.legendTextColor))
                         }
                         .padding(.top, 40)
-
+                        
                         // MARK: - Settings Section
                         VStack(spacing: 16) {
                             SectionView(title: "Settings", items: [
                                 ProfileRow(icon: "gearshape", title: "App Settings")
                             ])
-                            
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("Account")
                                     .font(.headline)
                                     .foregroundColor(Color(.legendTextColor))
                                     .padding(.horizontal)
-
                                 Button(action: {
                                     showChangeNameModal = true
                                 }) {
                                     ProfileRow(icon: "person", title: "Change account name")
                                 }
-
                                 Button(action: {
                                     showChangeAvatarModal = true
                                 }) {
                                     ProfileRow(icon: "photo", title: "Change account Image")
                                 }
                             }
-
                             SectionView(title: "Uptodo", items: [
                                 ProfileRow(icon: "info.circle", title: "About Us"),
                                 ProfileRow(icon: "questionmark.circle", title: "FAQ"),
@@ -61,7 +58,7 @@ struct ProfileView: View {
                                 ProfileRow(icon: "headphones", title: "Support US")
                             ])
                         }
-
+                        
                         // MARK: - Logout
                         Button(action: {
                             // Logout action
@@ -95,4 +92,3 @@ struct ProfileView: View {
 #Preview {
     ProfileView()
 }
-

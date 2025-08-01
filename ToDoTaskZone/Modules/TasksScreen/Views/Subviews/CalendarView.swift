@@ -16,7 +16,7 @@ struct CalendarView: View {
     var body: some View {
         ZStack {
             RadialGradientView(
-                colors: [.pink, .purple, .blue],
+                colors: [Color(.pinkTZ), Color(.pupleTZ), Color(.blueTZ)],
                 location: .bottomLeading,
                 endRadius: viewModel.endRadius,
                 startRadius: viewModel.startRadius

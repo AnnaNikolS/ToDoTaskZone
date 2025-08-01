@@ -21,10 +21,10 @@ struct AvatarView: View {
                     .clipShape(Circle())
             } else {
                 RadialGradient(
-                    gradient: Gradient(colors: [.pink, .purple, .blue]),
+                    gradient: Gradient(colors: [Color(.pinkTZ), Color(.pupleTZ), Color(.blueTZ)]),
                     center: .topLeading,
-                    startRadius: 20,
-                    endRadius: 100
+                    startRadius: 22,
+                    endRadius: 125
                 )
                 .mask(
                     Image(systemName: "person.crop.circle.fill")

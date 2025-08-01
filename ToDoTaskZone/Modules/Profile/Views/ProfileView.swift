@@ -51,14 +51,29 @@ struct ProfileView: View {
                                     ProfileRow(icon: "photo", title: "Change account Image")
                                 }
                             }
-                            SectionView(title: "Uptodo", items: [
-                                ProfileRow(icon: "info.circle", title: "About Us"),
-                                ProfileRow(icon: "questionmark.circle", title: "FAQ"),
-                                ProfileRow(icon: "questionmark.bubble", title: "Help & Feedback"),
-                                ProfileRow(icon: "headphones", title: "Support US")
-                            ])
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Uptodo")
+                                    .font(.headline)
+                                    .foregroundColor(Color(.legendTextColor))
+                                    .padding(.horizontal)
+                                
+                                NavigationLink(destination: AboutUsView()) {
+                                    ProfileRow(icon: "info.circle", title: "About Us")
+                                }
+                                
+                                NavigationLink(destination: FAQView()) {
+                                    ProfileRow(icon: "questionmark.circle", title: "FAQ")
+                                }
+                                
+                                NavigationLink(destination: HelpFeedbackView()) {
+                                    ProfileRow(icon: "questionmark.bubble", title: "Help & Feedback")
+                                }
+                                
+                                NavigationLink(destination: SupportUsView()) {
+                                    ProfileRow(icon: "headphones", title: "Support US")
+                                }
+                            }
                         }
-                        
                         // MARK: - Logout
                         Button(action: {
                             // Logout action
@@ -79,6 +94,7 @@ struct ProfileView: View {
                 .navigationTitle("Profile")
                 .navigationBarTitleDisplayMode(.inline)
             }
+            // MARK: - Modals
             if showChangeNameModal {
                 ChangeNameModalView(isPresented: $showChangeNameModal)
             }

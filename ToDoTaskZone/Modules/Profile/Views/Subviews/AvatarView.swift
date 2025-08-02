@@ -20,17 +20,7 @@ struct AvatarView: View {
                     .scaledToFill()
                     .clipShape(Circle())
             } else {
-                RadialGradient(
-                    gradient: Gradient(colors: [Color(.pinkTZ), Color(.pupleTZ), Color(.blueTZ)]),
-                    center: .topLeading,
-                    startRadius: 22,
-                    endRadius: 125
-                )
-                .mask(
-                    Image(systemName: "person.crop.circle.fill")
-                        .resizable()
-                        .scaledToFit()
-                )
+                RadialGradientIcons(systemName: "person.crop.circle.fill", startRadius: 22, endRadius: 125)
             }
         }
         .clipShape(Circle())

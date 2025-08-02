@@ -17,7 +17,7 @@ struct ChangeNameModalView: View {
     // MARK: - Body
     var body: some View {
         ZStack {
-            Color.black.opacity(animateContent ? 0.55 : 0.0)
+            Color.black.opacity(animateContent ? 0.2 : 0.0)
                 .ignoresSafeArea()
                 .onTapGesture {
                     withAnimation(.easeInOut(duration: 0.25)) {
@@ -46,13 +46,12 @@ struct ChangeNameModalView: View {
                     }) {
                         Text("Cancel")
                             .foregroundColor(.white)
-                            .padding(.horizontal, 24)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(Color(UIColor.systemGray3))
                             .cornerRadius(8)
                     }
-                    Spacer()
+                    .padding(.leading)
                     Button(action: {
                         withAnimation(.easeInOut(duration: 0.25)) {
                             animateContent = false
@@ -64,18 +63,24 @@ struct ChangeNameModalView: View {
                     }) {
                         Text("Edit")
                             .foregroundColor(.white)
-                            .padding(.horizontal, 24)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(Color.blue)
                             .cornerRadius(8)
                     }
+                    .padding(.trailing)
                 }
-                .padding(.horizontal)
             }
             .padding()
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(12)
+            .background( TransparentBlurView(removeAllFilters: false)
+                .blur(radius: 0, opaque: true)
+                .background(.white.opacity(0.05)))
+            .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 25)
+                    .stroke(Color.white.opacity(0.10), lineWidth: 1)
+            )
+            .shadow(color: Color.black.opacity(0.2), radius: 20)
             .padding(.horizontal, 40)
             .opacity(animateContent ? 1 : 0)
             .scaleEffect(animateContent ? 1 : 0.9)
@@ -86,7 +91,6 @@ struct ChangeNameModalView: View {
                 }
             }
         }
-        .transition(.opacity)
     }
 }
 

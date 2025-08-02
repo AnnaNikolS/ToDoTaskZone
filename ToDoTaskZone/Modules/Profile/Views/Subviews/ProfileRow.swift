@@ -16,8 +16,7 @@ struct ProfileRow: View, Identifiable {
     // MARK: - Body
     var body: some View {
         HStack {
-            Image(systemName: icon)
-                .foregroundColor(Color(.legendTextColor))
+            RadialGradientIcons(systemName: icon, startRadius: 5, endRadius: 25)
                 .frame(width: 24)
             Text(title)
                 .foregroundColor(Color(.legendTextColor))

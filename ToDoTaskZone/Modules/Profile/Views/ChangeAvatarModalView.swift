@@ -18,7 +18,7 @@ struct ChangeAvatarModalView: View {
     // MARK: - Body
     var body: some View {
         ZStack {
-            Color.black.opacity(animateContent ? 0.7 : 0.0)
+            Color.black.opacity(animateContent ? 0.2 : 0.0)
                 .ignoresSafeArea()
                 .onTapGesture {
                     closeModal()
@@ -37,32 +37,41 @@ struct ChangeAvatarModalView: View {
                         .cornerRadius(8)
                 }
                 .padding(.horizontal, 16)
-                Button(action: {
-                    deleteImage()
-                }) {
-                    Text("Delete Image")
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(Color.red)
-                        .cornerRadius(8)
-                }
-                .padding(.horizontal, 16)
-                Button(action: {
-                    closeModal()
-                }) {
-                    Text("Cancel")
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(Color(UIColor.systemGray3))
-                        .cornerRadius(8)
-                        .padding(.horizontal, 16)
+                HStack {
+                    Button(action: {
+                        closeModal()
+                    }) {
+                        Text("Cancel")
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(Color(UIColor.systemGray3))
+                            .cornerRadius(8)
+                    }
+                    .padding(.leading, 16)
+                    Button(action: {
+                        deleteImage()
+                    }) {
+                        Text("Delete Image")
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(Color.red.opacity(0.8))
+                            .cornerRadius(8)
+                    }
+                    .padding(.trailing, 16)
                 }
             }
             .padding()
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(12)
+            .background( TransparentBlurView(removeAllFilters: false)
+                .blur(radius: 0, opaque: true)
+                .background(.white.opacity(0.05)))
+            .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 25)
+                    .stroke(Color.white.opacity(0.10), lineWidth: 1)
+            )
+            .shadow(color: Color.black.opacity(0.2), radius: 20)
             .padding(.horizontal, 40)
             .frame(maxWidth: .infinity)
             .opacity(animateContent ? 1 : 0)

@@ -24,7 +24,7 @@ final class TasksViewModel: ObservableObject {
     @Published var selectedDate: Date = Date()
     
     private var calendarViewModel: CalendarGridViewModel?
-    
+   
     // MARK: - Initializer
     init(container: NSPersistentContainer = PersistenceController.shared.container) {
         self.container = container
@@ -151,5 +151,81 @@ final class TasksViewModel: ObservableObject {
     }
     func lowPriorityTasks() -> [TaskEntity] {
         filteredTasks().filter { $0.priority == .low && !$0.completed }
+    }
+    
+    // MARK: - Analytics
+    func completedTasksCount(in period: Period) -> Int {
+        let calendar = Calendar.current
+        let now = Date()
+        
+        var startDate: Date?
+        var endDate: Date?
+        
+        switch period {
+        case .week:
+            if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
+                startDate = weekStart
+                endDate = calendar.date(byAdding: .day, value: 7, to: weekStart)?.addingTimeInterval(-1)
+            }
+            
+        case .month:
+            if let monthStart = calendar.dateInterval(of: .month, for: now)?.start {
+                startDate = monthStart
+                endDate = calendar.date(byAdding: .month, value: 1, to: monthStart)?.addingTimeInterval(-1)
+            }
+            
+        case .year:
+            if let yearStart = calendar.dateInterval(of: .year, for: now)?.start {
+                startDate = yearStart
+                endDate = calendar.date(byAdding: .year, value: 1, to: yearStart)?.addingTimeInterval(-1)
+            }
+        }
+        
+        guard let from = startDate, let to = endDate else { return 0 }
+
+        let filteredTasks = tasks.filter {
+            $0.completed &&
+            ($0.date ?? Date()) >= from &&
+            ($0.date ?? Date()) <= to
+        }
+
+        return filteredTasks.count
+    }
+    
+    func totalTasksCount(in period: Period) -> Int {
+        let calendar = Calendar.current
+        let now = Date()
+        
+        var startDate: Date?
+        var endDate: Date?
+        
+        switch period {
+        case .week:
+            if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
+                startDate = weekStart
+                endDate = calendar.date(byAdding: .day, value: 7, to: weekStart)?.addingTimeInterval(-1)
+            }
+            
+        case .month:
+            if let monthStart = calendar.dateInterval(of: .month, for: now)?.start {
+                startDate = monthStart
+                endDate = calendar.date(byAdding: .month, value: 1, to: monthStart)?.addingTimeInterval(-1)
+            }
+            
+        case .year:
+            if let yearStart = calendar.dateInterval(of: .year, for: now)?.start {
+                startDate = yearStart
+                endDate = calendar.date(byAdding: .year, value: 1, to: yearStart)?.addingTimeInterval(-1)
+            }
+        }
+        
+        guard let from = startDate, let to = endDate else { return 0 }
+        
+        let filteredTasks = tasks.filter {
+            guard let taskDate = $0.date else { return false }
+            return taskDate >= from && taskDate <= to
+        }
+        
+        return filteredTasks.count
     }
 }

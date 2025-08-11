@@ -1,0 +1,74 @@
+//
+//  CompletedTasksCard.swift
+//  ToDoTaskZone
+//
+//  Created by Анна Сосницкая on 06.08.2025.
+//
+
+import SwiftUI
+
+struct CompletedTasksCard: View {
+    // MARK: - Properties
+    let completedCount: Int
+    let totalCount: Int
+    @State private var progress: CGFloat = 0
+    
+    // MARK: - Body
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundColor(.blue)
+                    .font(.title2)
+                Text("Completed Tasks")
+                    .font(.title3)
+                    .bold()
+                    .foregroundColor(Color(UIColor.legendTextColor))
+                Spacer()
+            }
+            
+            Text("\(completedCount) of \(totalCount) tasks")
+                .font(.headline)
+                .foregroundColor(.secondary)
+            
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(height: 12)
+                    Capsule()
+                        .fill(LinearGradient(
+                            gradient: Gradient(colors: [Color(UIColor.pinkTZ), Color(UIColor.pupleTZ), Color(UIColor.blueTZ)]),
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        ))
+                        .frame(width: geo.size.width, height: 12)
+                        .mask(
+                            HStack(spacing: 0) {
+                                Rectangle()
+                                    .frame(width: progress * geo.size.width, height: 12)
+                                Spacer(minLength: 0)
+                            }
+                                .animation(.easeOut(duration: 1.0), value: progress)
+                        )
+                }
+            }
+            .frame(height: 12)
+            
+            Text("\(Int(progress * 100))% completed")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding()
+        .background(Color(UIColor.cardColor))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .onAppear {
+            progress = totalCount > 0 ? CGFloat(completedCount) / CGFloat(totalCount) : 0
+        }
+    }
+}
+
+#Preview {
+    CompletedTasksCard(completedCount: 8, totalCount: 10)
+}

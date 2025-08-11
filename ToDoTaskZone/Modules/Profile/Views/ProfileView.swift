@@ -68,10 +68,6 @@ struct ProfileView: View {
                                 NavigationLink(destination: HelpFeedbackView()) {
                                     ProfileRow(icon: "questionmark.bubble", title: "Help & Feedback")
                                 }
-                                
-                                NavigationLink(destination: SupportUsView()) {
-                                    ProfileRow(icon: "headphones", title: "Support US")
-                                }
                             }
                         }
                         // MARK: - Logout
@@ -79,13 +75,20 @@ struct ProfileView: View {
                             // Logout action
                         }) {
                             HStack {
-                                Image(systemName: "arrow.right.circle.fill")
-                                    .foregroundColor(.red)
-                                Text("Log out")
-                                    .foregroundColor(.red)
+                                HStack {
+                                    Image(systemName: "arrow.right.circle.fill")
+                                        .foregroundColor(.white)
+                                    Text("Log out")
+                                        .foregroundColor(.white)
+                                        .bold()
+                                }
+                                .padding(8)
+                                .background(
+                                    Capsule()
+                                        .foregroundStyle(.red)
+                                )
                                 Spacer()
                             }
-                            .padding(.horizontal)
                             .padding(.bottom, 40)
                         }
                     }

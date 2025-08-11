@@ -18,7 +18,7 @@ struct ChangeAvatarModalView: View {
     // MARK: - Body
     var body: some View {
         ZStack {
-            Color.black.opacity(animateContent ? 0.2 : 0.0)
+            Color(UIColor.systemBackground).opacity(animateContent ? 0.4 : 0.0)
                 .ignoresSafeArea()
                 .onTapGesture {
                     closeModal()
@@ -45,7 +45,7 @@ struct ChangeAvatarModalView: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
-                            .background(Color(UIColor.systemGray3))
+                            .background(.gray.opacity(0.8))
                             .cornerRadius(8)
                     }
                     .padding(.leading, 16)
@@ -56,14 +56,14 @@ struct ChangeAvatarModalView: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
-                            .background(Color.red.opacity(0.8))
+                            .background(Color.red)
                             .cornerRadius(8)
                     }
                     .padding(.trailing, 16)
                 }
             }
             .padding()
-            .background( TransparentBlurView(removeAllFilters: false)
+            .background(TransparentBlurView(removeAllFilters: false)
                 .blur(radius: 0, opaque: true)
                 .background(.white.opacity(0.05)))
             .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))

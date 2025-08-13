@@ -10,7 +10,6 @@ import SwiftUI
 struct AnalyticsView: View {
     // MARK: - Properties
     @EnvironmentObject var viewModel: TasksViewModel
-    @State private var selectedPeriod: Period = .week
     @State private var gradientEndPoint: Double = 0
     
     private let heightPercentage = 0.4
@@ -54,12 +53,17 @@ struct AnalyticsView: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Button(action: {
-                            // Открыть выбор периода
-                        }) {
+                        Menu {
+                            Picker(selection: $viewModel.selectedPeriod, label: EmptyView()) {
+                                ForEach(Period.allCases, id: \.self) { period in
+                                    Text(period.displayName).tag(period)
+                                }
+                            }
+                            .pickerStyle(.inline)
+                        } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "calendar")
-                                Text(selectedPeriod.displayName)
+                                Text(viewModel.selectedPeriod.displayName)
                                 Image(systemName: "chevron.down")
                             }
                             .font(.subheadline.bold())
@@ -71,13 +75,18 @@ struct AnalyticsView: View {
                     
                     // analytic blocks
                     VStack(spacing: 16) {
-                        ForEach(0..<50, id: \.self) { _ in
+                        NavigationLink {
+                            BarChartCompletedTasksView(initialPeriod: viewModel.selectedPeriod)
+                        } label: {
                             CompletedTasksCard(
-                                completedCount: viewModel.completedTasksCount(in: selectedPeriod),
-                                totalCount: viewModel.totalTasksCount(in: selectedPeriod)
+                                completedCount: viewModel.completedTasksCount(in: viewModel.selectedPeriod),
+                                totalCount: viewModel.totalTasksCount(in: viewModel.selectedPeriod)
                             )
+                            .id(viewModel.selectedPeriod)
+                            .contentShape(Rectangle())
                             .padding([.leading, .trailing])
                         }
+                        .buttonStyle(PlainButtonStyle())
                     }
                     .padding(.top, 10)
                 }
@@ -105,6 +114,9 @@ struct AnalyticsView: View {
         }
         .onAppear {
             UINavigationBarAppearance.setupAnalyticsNavigationBarAppearance()
+        }
+        .onChange(of: viewModel.selectedPeriod) { newPeriod in
+            viewModel.saveSelectedPeriod(newPeriod)
         }
     }
 }

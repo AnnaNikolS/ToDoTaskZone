@@ -22,6 +22,7 @@ final class TasksViewModel: ObservableObject {
     @Published var currentDate = Date()
     @Published var showMiniCalendar: Bool = true
     @Published var selectedDate: Date = Date()
+    @Published var selectedPeriod: Period = .week
     
     private var calendarViewModel: CalendarGridViewModel?
    
@@ -30,6 +31,7 @@ final class TasksViewModel: ObservableObject {
         self.container = container
         self.context = container.viewContext
         fetchTasks()
+        loadSelectedPeriod()
     }
     
     // MARK: - Fetch
@@ -228,4 +230,78 @@ final class TasksViewModel: ObservableObject {
         
         return filteredTasks.count
     }
+    
+    // MARK: - Period Persistence
+    func loadSelectedPeriod() {
+        let request = NSFetchRequest<NSFetchRequestResult>(entityName: "Settings")
+        do {
+            if let settings = try context.fetch(request).first as? NSManagedObject,
+               let periodStr = settings.value(forKey: "period") as? String {
+                selectedPeriod = Period(rawValue: periodStr) ?? .week
+            }
+        } catch {
+            print("Ошибка загрузки selectedPeriod: \(error)")
+        }
+    }
+    
+    func saveSelectedPeriod(_ period: Period) {
+        let request = NSFetchRequest<NSFetchRequestResult>(entityName: "Settings")
+        var settings: NSManagedObject
+        if let existing = try? context.fetch(request).first as? NSManagedObject {
+            settings = existing
+        } else {
+            guard let entity = NSEntityDescription.entity(forEntityName: "Settings", in: context) else { return }
+            settings = NSManagedObject(entity: entity, insertInto: context)
+        }
+        settings.setValue(period.rawValue, forKey: "period")
+        saveContext()
+    }
+    
+    func chartData(for period: Period, startDate: Date) -> [BarChartData] {
+            let calendar = Calendar.current
+            var data: [BarChartData] = []
+            
+            switch period {
+            case .week:
+                let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: startDate)) ?? startDate
+                for i in 0..<7 {
+                    let day = calendar.date(byAdding: .day, value: i, to: weekStart) ?? weekStart
+                    let label = calendar.veryShortWeekdaySymbols[calendar.component(.weekday, from: day) - 1]
+                    let count = tasks.filter {
+                        $0.completed && calendar.isDate($0.date ?? Date.distantPast, inSameDayAs: day)
+                    }.count
+                    data.append(BarChartData(label: label, value: count, startDate: day, endDate: day))
+                }
+                
+            case .month:
+                let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: startDate)) ?? startDate
+                let monthEnd = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: monthStart) ?? monthStart
+                var day = monthStart
+                while day <= monthEnd {
+                    let weekEnd = min(calendar.date(byAdding: .day, value: 6, to: day) ?? day, monthEnd)
+                    let label = String(calendar.component(.day, from: day))
+                    let count = tasks.filter {
+                        guard let taskDate = $0.date else { return false }
+                        return $0.completed && taskDate >= day && taskDate <= weekEnd
+                    }.count
+                    data.append(BarChartData(label: label, value: count, startDate: day, endDate: weekEnd))
+                    day = calendar.date(byAdding: .day, value: 7, to: day) ?? day
+                }
+                
+            case .year:
+                let yearStart = calendar.date(from: calendar.dateComponents([.year], from: startDate)) ?? startDate
+                for i in 0..<12 {
+                    let monthStart = calendar.date(byAdding: .month, value: i, to: yearStart) ?? yearStart
+                    let monthEnd = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: monthStart) ?? monthStart
+                    let label = calendar.veryShortMonthSymbols[calendar.component(.month, from: monthStart) - 1]
+                    let count = tasks.filter {
+                        guard let taskDate = $0.date else { return false }
+                        return $0.completed && taskDate >= monthStart && taskDate <= monthEnd
+                    }.count
+                    data.append(BarChartData(label: label, value: count, startDate: monthStart, endDate: monthEnd))
+                }
+            }
+            
+            return data
+        }
 }

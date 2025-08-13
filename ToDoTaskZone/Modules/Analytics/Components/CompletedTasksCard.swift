@@ -49,7 +49,6 @@ struct CompletedTasksCard: View {
                                     .frame(width: progress * geo.size.width, height: 12)
                                 Spacer(minLength: 0)
                             }
-                                .animation(.easeOut(duration: 1.0), value: progress)
                         )
                 }
             }
@@ -64,7 +63,18 @@ struct CompletedTasksCard: View {
         .background(Color(UIColor.cardColor))
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .onAppear {
-            progress = totalCount > 0 ? CGFloat(completedCount) / CGFloat(totalCount) : 0
+            animateProgress()
+        }
+    }
+    
+    private func calculateProgress() -> CGFloat {
+        totalCount > 0 ? CGFloat(completedCount) / CGFloat(totalCount) : 0
+    }
+    
+    private func animateProgress() {
+        progress = 0
+        withAnimation(.easeOut(duration: 1.0)) {
+            progress = calculateProgress()
         }
     }
 }

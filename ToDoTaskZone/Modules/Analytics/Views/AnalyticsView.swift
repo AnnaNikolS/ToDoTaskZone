@@ -47,7 +47,6 @@ struct AnalyticsView: View {
                 .frame(height: 0)
                 
                 VStack(alignment: .leading, spacing: 20) {
-                    // Period Picker Header
                     HStack {
                         Text("Selected period:")
                             .font(.subheadline)
@@ -87,6 +86,19 @@ struct AnalyticsView: View {
                             .padding([.leading, .trailing])
                         }
                         .buttonStyle(PlainButtonStyle())
+                        
+                        NavigationLink {
+                            BarChartMissedTasksView(initialPeriod: viewModel.selectedPeriod)
+                        } label: {
+                            MissedTasksCard(
+                                missedCount: viewModel.missedTasksCount(in: viewModel.selectedPeriod),
+                                totalCount: viewModel.totalTasksCount(in: viewModel.selectedPeriod)
+                            )
+                            .id(viewModel.selectedPeriod)
+                            .contentShape(Rectangle())
+                            .padding([.leading, .trailing])
+                        }
+                        .buttonStyle(PlainButtonStyle())
                     }
                     .padding(.top, 10)
                 }
@@ -95,7 +107,7 @@ struct AnalyticsView: View {
             .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
                 onScrollChange(value.y)
             }
-            .navigationTitle("Productivity Analytics")
+            .navigationTitle("Analytics")
             .scrollIndicators(.never)
             .navigationBarTitleDisplayMode(.large)
             .background(

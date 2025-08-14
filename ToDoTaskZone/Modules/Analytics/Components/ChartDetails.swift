@@ -38,8 +38,8 @@ struct ChartDetails: View {
                     .bold()
                     .foregroundStyle(LinearGradient(
                         gradient: Gradient(colors: [Color(.pupleTZ), Color(.blueTZ)]),
-                        startPoint: .top,
-                        endPoint: .bottom
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
                     ))
                 Text(periodRangeString)
                     .font(.subheadline)

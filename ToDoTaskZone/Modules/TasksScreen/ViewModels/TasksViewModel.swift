@@ -194,6 +194,44 @@ final class TasksViewModel: ObservableObject {
         return filteredTasks.count
     }
     
+    func missedTasksCount(in period: Period) -> Int {
+            let calendar = Calendar.current
+            let now = Date()
+            
+            var startDate: Date?
+            var endDate: Date?
+            
+            switch period {
+            case .week:
+                if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
+                    startDate = weekStart
+                    endDate = calendar.date(byAdding: .day, value: 7, to: weekStart)?.addingTimeInterval(-1)
+                }
+                
+            case .month:
+                if let monthStart = calendar.dateInterval(of: .month, for: now)?.start {
+                    startDate = monthStart
+                    endDate = calendar.date(byAdding: .month, value: 1, to: monthStart)?.addingTimeInterval(-1)
+                }
+                
+            case .year:
+                if let yearStart = calendar.dateInterval(of: .year, for: now)?.start {
+                    startDate = yearStart
+                    endDate = calendar.date(byAdding: .year, value: 1, to: yearStart)?.addingTimeInterval(-1)
+                }
+            }
+            
+            guard let from = startDate, let to = endDate else { return 0 }
+            
+            let filteredTasks = tasks.filter { task in
+                guard let taskDate = task.date else { return false }
+                let taskEndOfDay = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: taskDate)!
+                let isMissed = now > taskEndOfDay && !task.completed
+                return taskDate >= from && taskDate <= to && isMissed
+            }
+            return filteredTasks.count
+        }
+    
     func totalTasksCount(in period: Period) -> Int {
         let calendar = Calendar.current
         let now = Date()
@@ -229,32 +267,6 @@ final class TasksViewModel: ObservableObject {
         }
         
         return filteredTasks.count
-    }
-    
-    // MARK: - Period Persistence
-    func loadSelectedPeriod() {
-        let request = NSFetchRequest<NSFetchRequestResult>(entityName: "Settings")
-        do {
-            if let settings = try context.fetch(request).first as? NSManagedObject,
-               let periodStr = settings.value(forKey: "period") as? String {
-                selectedPeriod = Period(rawValue: periodStr) ?? .week
-            }
-        } catch {
-            print("Ошибка загрузки selectedPeriod: \(error)")
-        }
-    }
-    
-    func saveSelectedPeriod(_ period: Period) {
-        let request = NSFetchRequest<NSFetchRequestResult>(entityName: "Settings")
-        var settings: NSManagedObject
-        if let existing = try? context.fetch(request).first as? NSManagedObject {
-            settings = existing
-        } else {
-            guard let entity = NSEntityDescription.entity(forEntityName: "Settings", in: context) else { return }
-            settings = NSManagedObject(entity: entity, insertInto: context)
-        }
-        settings.setValue(period.rawValue, forKey: "period")
-        saveContext()
     }
     
     func chartData(for period: Period, startDate: Date) -> [BarChartData] {
@@ -333,5 +345,116 @@ final class TasksViewModel: ObservableObject {
             data.append(BarChartData(date: startDate, value: 0, startDate: startDate, endDate: startDate))
         }
         return data
+    }
+    
+    func chartDataMissed(for period: Period, startDate: Date) -> [BarChartData] {
+            let calendar = Calendar.current
+            var data: [BarChartData] = []
+            let now = Date()
+            
+            switch period {
+            case .week:
+                guard let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: startDate)) else {
+                    return []
+                }
+                
+                for i in 0..<7 {
+                    if let day = calendar.date(byAdding: .day, value: i, to: weekStart) {
+                        let missedCount = tasks.filter {
+                            guard let taskDate = $0.date else { return false }
+                            let taskEndOfDay = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: taskDate)!
+                            let isMissed = now > taskEndOfDay && !$0.completed
+                            return calendar.isDate(taskDate, inSameDayAs: day) && isMissed
+                        }.count
+                        
+                        data.append(BarChartData(
+                            date: day,
+                            value: missedCount,
+                            startDate: day,
+                            endDate: day
+                        ))
+                    }
+                }
+                
+            case .month:
+                guard let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: startDate)),
+                      let daysRange = calendar.range(of: .day, in: .month, for: monthStart) else {
+                    return []
+                }
+                
+                for dayNumber in daysRange {
+                    if let day = calendar.date(byAdding: .day, value: dayNumber - 1, to: monthStart) {
+                        let missedCount = tasks.filter {
+                            guard let taskDate = $0.date else { return false }
+                            let taskEndOfDay = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: taskDate)!
+                            let isMissed = now > taskEndOfDay && !$0.completed
+                            return calendar.isDate(taskDate, inSameDayAs: day) && isMissed
+                        }.count
+                        
+                        data.append(BarChartData(
+                            date: day,
+                            value: missedCount,
+                            startDate: day,
+                            endDate: day
+                        ))
+                    }
+                }
+                
+            case .year:
+                guard let yearStart = calendar.date(from: calendar.dateComponents([.year], from: startDate)) else {
+                    return []
+                }
+                
+                for monthOffset in 0..<12 {
+                    if let monthStart = calendar.date(byAdding: .month, value: monthOffset, to: yearStart),
+                       let monthEnd = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: monthStart) {
+                        
+                        let missedCount = tasks.filter {
+                            guard let taskDate = $0.date else { return false }
+                            let taskEndOfDay = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: taskDate)!
+                            let isMissed = now > taskEndOfDay && !$0.completed
+                            return taskDate >= monthStart && taskDate <= monthEnd && isMissed
+                        }.count
+                        
+                        data.append(BarChartData(
+                            date: monthStart,
+                            value: missedCount,
+                            startDate: monthStart,
+                            endDate: monthEnd
+                        ))
+                    }
+                }
+            }
+            
+            if data.isEmpty {
+                data.append(BarChartData(date: startDate, value: 0, startDate: startDate, endDate: startDate))
+            }
+            return data
+        }
+    
+    // MARK: - Period Persistence
+    func loadSelectedPeriod() {
+        let request = NSFetchRequest<NSFetchRequestResult>(entityName: "Settings")
+        do {
+            if let settings = try context.fetch(request).first as? NSManagedObject,
+               let periodStr = settings.value(forKey: "period") as? String {
+                selectedPeriod = Period(rawValue: periodStr) ?? .week
+            }
+        } catch {
+            print("Ошибка загрузки selectedPeriod: \(error)")
+        }
+    }
+    
+    func saveSelectedPeriod(_ period: Period) {
+        let request = NSFetchRequest<NSFetchRequestResult>(entityName: "Settings")
+        var settings: NSManagedObject
+        if let existing = try? context.fetch(request).first as? NSManagedObject {
+            settings = existing
+        } else {
+            guard let entity = NSEntityDescription.entity(forEntityName: "Settings", in: context) else { return }
+            settings = NSManagedObject(entity: entity, insertInto: context)
+        }
+        settings.setValue(period.rawValue, forKey: "period")
+        saveContext()
     }
 }

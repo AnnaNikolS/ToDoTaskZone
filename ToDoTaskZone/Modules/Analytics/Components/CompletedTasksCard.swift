@@ -25,6 +25,11 @@ struct CompletedTasksCard: View {
                     .bold()
                     .foregroundColor(Color(UIColor.legendTextColor))
                 Spacer()
+                HStack {
+                    Image(systemName: "chevron.forward.circle.fill")
+                        .font(.title2)
+                }
+                .foregroundStyle(Color(.systemGray2))
             }
             
             Text("\(completedCount) of \(totalCount) tasks")
@@ -37,11 +42,15 @@ struct CompletedTasksCard: View {
                         .fill(Color.gray.opacity(0.2))
                         .frame(height: 12)
                     Capsule()
-                        .fill(LinearGradient(
-                            gradient: Gradient(colors: [Color(UIColor.pinkTZ), Color(UIColor.pupleTZ), Color(UIColor.blueTZ)]),
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        ))
+                        .fill(
+                            LinearGradient(
+                                gradient: Gradient(
+                                    colors: [Color(UIColor.blueTZ), Color(UIColor.pupleTZ)]
+                                ),
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
                         .frame(width: geo.size.width, height: 12)
                         .mask(
                             HStack(spacing: 0) {

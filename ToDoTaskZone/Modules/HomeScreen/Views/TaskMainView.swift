@@ -22,7 +22,7 @@ struct TaskMainView: View {
                 .onAppear {
                     tasksViewModel.setCalendarViewModel(calendarViewModel)
                 }
-            AnalyticsView(/*tasksViewModel: tasksViewModel*/)
+            AnalyticsView()
                 .environmentObject(TasksViewModel())
                 .tabItem {
                     Label("Analytics", systemImage: "chart.bar.xaxis")

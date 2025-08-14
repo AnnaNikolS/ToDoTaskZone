@@ -7,9 +7,10 @@
 
 import Foundation
 
-struct BarChartData {
-    let label: String
-    let value: Int
-    let startDate: Date
-    let endDate: Date
+struct BarChartData: Identifiable, Equatable {
+    let id = UUID()
+    let date: Date         // ключевая дата бара (для оси X)
+    let value: Int         // количество выполненных задач
+    let startDate: Date    // начало периода бара
+    let endDate: Date      // конец периода бара
 }

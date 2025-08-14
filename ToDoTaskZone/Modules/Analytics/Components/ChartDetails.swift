@@ -9,18 +9,18 @@ import SwiftUI
 
 struct ChartDetails: View {
     let data: [BarChartData]
-    let selectedLabel: String?
+    let selectedDate: Date?
     let totalCompleted: Int
     let periodRangeString: String
     let dateFormatter: DateFormatter
-    let monthFormatter: DateFormatter
     
     var body: some View {
         VStack(alignment: .leading) {
-            if let selectedLabel = selectedLabel,
-               let point = data.first(where: { $0.label == selectedLabel }) {
+            if let selectedDate = selectedDate,
+               let point = data.first(where: { Calendar.current.isDate($0.date, inSameDayAs: selectedDate) }) {
                 Text("\(point.value) completed tasks")
                     .font(.headline)
+                
                 if Calendar.current.isDate(point.startDate, inSameDayAs: point.endDate) {
                     Text("Date: \(dateFormatter.string(from: point.startDate))")
                         .font(.subheadline)
@@ -31,24 +31,38 @@ struct ChartDetails: View {
                         .foregroundColor(.secondary)
                 }
             } else {
-                Text("\(totalCompleted) completed tasks")
+                Text("completed tasks")
                     .font(.headline)
+                Text("\(totalCompleted)")
+                    .font(.largeTitle)
+                    .bold()
+                    .foregroundStyle(LinearGradient(
+                        gradient: Gradient(colors: [Color(.pupleTZ), Color(.blueTZ)]),
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ))
                 Text(periodRangeString)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
         }
-        .padding()
+        .padding(.leading)
     }
 }
 
 #Preview {
     ChartDetails(
-        data: [BarChartData(label: "M", value: 5, startDate: Date(), endDate: Date())],
-        selectedLabel: nil,
+        data: [
+            BarChartData(
+                date: Date(),
+                value: 20,
+                startDate: Date(),
+                endDate: Date()
+            )
+        ],
+        selectedDate: nil,
         totalCompleted: 10,
         periodRangeString: "1 Aug 2025 - 7 Aug 2025",
-        dateFormatter: DateFormatter(),
-        monthFormatter: DateFormatter()
+        dateFormatter: DateFormatter()
     )
 }

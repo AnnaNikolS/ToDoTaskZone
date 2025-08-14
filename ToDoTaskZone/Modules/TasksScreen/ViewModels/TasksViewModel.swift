@@ -25,7 +25,7 @@ final class TasksViewModel: ObservableObject {
     @Published var selectedPeriod: Period = .week
     
     private var calendarViewModel: CalendarGridViewModel?
-   
+    
     // MARK: - Initializer
     init(container: NSPersistentContainer = PersistenceController.shared.container) {
         self.container = container
@@ -184,13 +184,13 @@ final class TasksViewModel: ObservableObject {
         }
         
         guard let from = startDate, let to = endDate else { return 0 }
-
+        
         let filteredTasks = tasks.filter {
             $0.completed &&
             ($0.date ?? Date()) >= from &&
             ($0.date ?? Date()) <= to
         }
-
+        
         return filteredTasks.count
     }
     
@@ -258,50 +258,80 @@ final class TasksViewModel: ObservableObject {
     }
     
     func chartData(for period: Period, startDate: Date) -> [BarChartData] {
-            let calendar = Calendar.current
-            var data: [BarChartData] = []
+        let calendar = Calendar.current
+        var data: [BarChartData] = []
+        
+        switch period {
+        case .week:
+            guard let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: startDate)) else {
+                return []
+            }
             
-            switch period {
-            case .week:
-                let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: startDate)) ?? startDate
-                for i in 0..<7 {
-                    let day = calendar.date(byAdding: .day, value: i, to: weekStart) ?? weekStart
-                    let label = calendar.veryShortWeekdaySymbols[calendar.component(.weekday, from: day) - 1]
-                    let count = tasks.filter {
-                        $0.completed && calendar.isDate($0.date ?? Date.distantPast, inSameDayAs: day)
-                    }.count
-                    data.append(BarChartData(label: label, value: count, startDate: day, endDate: day))
-                }
-                
-            case .month:
-                let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: startDate)) ?? startDate
-                let monthEnd = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: monthStart) ?? monthStart
-                var day = monthStart
-                while day <= monthEnd {
-                    let weekEnd = min(calendar.date(byAdding: .day, value: 6, to: day) ?? day, monthEnd)
-                    let label = String(calendar.component(.day, from: day))
-                    let count = tasks.filter {
+            for i in 0..<7 {
+                if let day = calendar.date(byAdding: .day, value: i, to: weekStart) {
+                    let completedCount = tasks.filter {
                         guard let taskDate = $0.date else { return false }
-                        return $0.completed && taskDate >= day && taskDate <= weekEnd
+                        return $0.completed && calendar.isDate(taskDate, inSameDayAs: day)
                     }.count
-                    data.append(BarChartData(label: label, value: count, startDate: day, endDate: weekEnd))
-                    day = calendar.date(byAdding: .day, value: 7, to: day) ?? day
-                }
-                
-            case .year:
-                let yearStart = calendar.date(from: calendar.dateComponents([.year], from: startDate)) ?? startDate
-                for i in 0..<12 {
-                    let monthStart = calendar.date(byAdding: .month, value: i, to: yearStart) ?? yearStart
-                    let monthEnd = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: monthStart) ?? monthStart
-                    let label = calendar.veryShortMonthSymbols[calendar.component(.month, from: monthStart) - 1]
-                    let count = tasks.filter {
-                        guard let taskDate = $0.date else { return false }
-                        return $0.completed && taskDate >= monthStart && taskDate <= monthEnd
-                    }.count
-                    data.append(BarChartData(label: label, value: count, startDate: monthStart, endDate: monthEnd))
+                    
+                    data.append(BarChartData(
+                        date: day,
+                        value: completedCount,
+                        startDate: day,
+                        endDate: day
+                    ))
                 }
             }
             
-            return data
+        case .month:
+            guard let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: startDate)),
+                  let daysRange = calendar.range(of: .day, in: .month, for: monthStart) else {
+                return []
+            }
+            
+            for dayNumber in daysRange {
+                if let day = calendar.date(byAdding: .day, value: dayNumber - 1, to: monthStart) {
+                    let completedCount = tasks.filter {
+                        guard let taskDate = $0.date else { return false }
+                        return $0.completed && calendar.isDate(taskDate, inSameDayAs: day)
+                    }.count
+                    
+                    data.append(BarChartData(
+                        date: day,
+                        value: completedCount,
+                        startDate: day,
+                        endDate: day
+                    ))
+                }
+            }
+            
+        case .year:
+            guard let yearStart = calendar.date(from: calendar.dateComponents([.year], from: startDate)) else {
+                return []
+            }
+            
+            for monthOffset in 0..<12 {
+                if let monthStart = calendar.date(byAdding: .month, value: monthOffset, to: yearStart),
+                   let monthEnd = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: monthStart) {
+                    
+                    let completedCount = tasks.filter {
+                        guard let taskDate = $0.date else { return false }
+                        return $0.completed && (taskDate >= monthStart && taskDate <= monthEnd)
+                    }.count
+                    
+                    data.append(BarChartData(
+                        date: monthStart,
+                        value: completedCount,
+                        startDate: monthStart,
+                        endDate: monthEnd
+                    ))
+                }
+            }
         }
+        
+        if data.isEmpty {
+            data.append(BarChartData(date: startDate, value: 0, startDate: startDate, endDate: startDate))
+        }
+        return data
+    }
 }

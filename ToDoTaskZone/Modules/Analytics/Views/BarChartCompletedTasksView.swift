@@ -9,36 +9,39 @@ import SwiftUI
 import Charts
 
 struct BarChartCompletedTasksView: View {
-    @EnvironmentObject var viewModel: TasksViewModel
+    @EnvironmentObject var tasksViewModel: TasksViewModel
+    
+    // MARK: - Input
     let initialPeriod: Period
     
+    // MARK: - State
     @State private var selectedPeriod: Period
     @State private var currentStartDate: Date = Date()
-    @State private var selectedLabel: String?
+    @State private var selectedDate: Date?
     
+    // MARK: - Formatters
     private let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.dateFormat = "d MMMM yyyy"
-        formatter.locale = Locale(identifier: "ru_RU")
+        formatter.dateFormat = "d MMM yyyy"
         return formatter
     }()
     
     private let monthFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.dateFormat = "MMMM yyyy"
-        formatter.locale = Locale(identifier: "ru_RU")
+        formatter.dateFormat = "MMM yyyy"
         return formatter
     }()
     
-    var data: [BarChartData] {
-        viewModel.chartData(for: selectedPeriod, startDate: currentStartDate)
+    // MARK: - Computed Data
+    private var data: [BarChartData] {
+        tasksViewModel.chartData(for: selectedPeriod, startDate: currentStartDate)
     }
     
-    var totalCompleted: Int {
+    private var totalCompleted: Int {
         data.reduce(0) { $0 + $1.value }
     }
     
-    var periodRangeString: String {
+    private var periodRangeString: String {
         let calendar = Calendar.current
         switch selectedPeriod {
         case .week:
@@ -49,37 +52,52 @@ struct BarChartCompletedTasksView: View {
             return monthFormatter.string(from: currentStartDate)
         case .year:
             let year = calendar.component(.year, from: currentStartDate)
-            return "\(year) г."
+            return "\(year)"
         }
     }
     
-    
+    // MARK: - Init
     init(initialPeriod: Period) {
         self.initialPeriod = initialPeriod
         _selectedPeriod = State(initialValue: initialPeriod)
         _currentStartDate = State(initialValue: Date())
     }
     
+    // MARK: - Body
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
+                    
+                    // Пикер выбора периода
                     PeriodPicker(selectedPeriod: $selectedPeriod)
                     
-                    BarChartView(data: data, selectedLabel: $selectedLabel, currentStartDate: currentStartDate)
+                    // Подготовка данных для графика
+                    let chartData = data
+                    let totalCompletedTasks = totalCompleted
+                    let periodRange = chartData.first.map { $0.startDate }.flatMap { start in
+                        let end = chartData.last?.endDate ?? start
+                        return "\(dateFormatter.string(from: start)) - \(dateFormatter.string(from: end))"
+                    } ?? ""
                     
+                    // Детали графика
                     ChartDetails(
-                        data: data,
-                        selectedLabel: selectedLabel,
-                        totalCompleted: totalCompleted,
-                        periodRangeString: periodRangeString,
-                        dateFormatter: dateFormatter,
-                        monthFormatter: monthFormatter
+                        data: chartData,
+                        selectedDate: selectedDate,
+                        totalCompleted: totalCompletedTasks,
+                        periodRangeString: periodRange,
+                        dateFormatter: dateFormatter
+                    )
+                    
+                    // Сам график
+                    BarChartView(
+                        data: chartData,
+                        period: selectedPeriod,
+                        selectedDate: $selectedDate
                     )
                 }
             }
             .navigationTitle("Completed tasks")
-            .background(Color.black.ignoresSafeArea())
         }
         .onChange(of: selectedPeriod) { _ in
             currentStartDate = Date()

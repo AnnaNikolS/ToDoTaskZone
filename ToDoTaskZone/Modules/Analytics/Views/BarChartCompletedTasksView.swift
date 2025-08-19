@@ -68,30 +68,55 @@ struct BarChartCompletedTasksView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    
-                    // Пикер выбора периода
                     PeriodPicker(selectedPeriod: $selectedPeriod)
-                    
-                    // Подготовка данных для графика
-                    let chartData = data
-                    let totalCompletedTasks = totalCompleted
-                    let periodRange = chartData.first.map { $0.startDate }.flatMap { start in
-                        let end = chartData.last?.endDate ?? start
-                        return "\(dateFormatter.string(from: start)) - \(dateFormatter.string(from: end))"
-                    } ?? ""
-                    
-                    // Детали графика
                     ChartDetails(
-                        data: chartData,
+                        data: data,
                         selectedDate: selectedDate,
-                        totalCompleted: totalCompletedTasks,
-                        periodRangeString: periodRange,
+                        totalCompleted: totalCompleted,
                         dateFormatter: dateFormatter
                     )
-                    
-                    // Сам график
+                    HStack {
+                        Button(action: {
+                            withAnimation {
+                                switch selectedPeriod {
+                                case .week:
+                                    currentStartDate = Calendar.current.date(byAdding: .day, value: -7, to: currentStartDate) ?? currentStartDate
+                                case .month:
+                                    currentStartDate = Calendar.current.date(byAdding: .month, value: -1, to: currentStartDate) ?? currentStartDate
+                                case .year:
+                                    currentStartDate = Calendar.current.date(byAdding: .year, value: -1, to: currentStartDate) ?? currentStartDate
+                                }
+                            }
+                        }) {
+                            Image(systemName: "chevron.left.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(Color(.systemGray2))
+                        }
+                        Spacer()
+                        Text(periodRangeString)
+                            .font(.headline)
+                            .foregroundColor(.primary)
+                        Spacer()
+                        Button(action: {
+                            withAnimation {
+                                switch selectedPeriod {
+                                case .week:
+                                    currentStartDate = Calendar.current.date(byAdding: .day, value: 7, to: currentStartDate) ?? currentStartDate
+                                case .month:
+                                    currentStartDate = Calendar.current.date(byAdding: .month, value: 1, to: currentStartDate) ?? currentStartDate
+                                case .year:
+                                    currentStartDate = Calendar.current.date(byAdding: .year, value: 1, to: currentStartDate) ?? currentStartDate
+                                }
+                            }
+                        }) {
+                            Image(systemName: "chevron.right.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(Color(.systemGray2))
+                        }
+                    }
+                    .padding(.horizontal)
                     BarChartView(
-                        data: chartData,
+                        data: data,
                         period: selectedPeriod,
                         selectedDate: $selectedDate
                     )

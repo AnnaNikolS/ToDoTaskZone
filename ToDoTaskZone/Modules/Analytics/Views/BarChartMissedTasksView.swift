@@ -75,9 +75,48 @@ struct BarChartMissedTasksView: View {
                         data: data,
                         selectedDate: selectedDate,
                         totalMissed: totalMissed,
-                        periodRangeString: periodRangeString,
                         dateFormatter: dateFormatter
                     )
+                    HStack {
+                        Button(action: {
+                            withAnimation {
+                                switch selectedPeriod {
+                                case .week:
+                                    currentStartDate = Calendar.current.date(byAdding: .day, value: -7, to: currentStartDate) ?? currentStartDate
+                                case .month:
+                                    currentStartDate = Calendar.current.date(byAdding: .month, value: -1, to: currentStartDate) ?? currentStartDate
+                                case .year:
+                                    currentStartDate = Calendar.current.date(byAdding: .year, value: -1, to: currentStartDate) ?? currentStartDate
+                                }
+                            }
+                        }) {
+                            Image(systemName: "chevron.left.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(Color(.systemGray2))
+                        }
+                        Spacer()
+                        Text(periodRangeString)
+                            .font(.headline)
+                            .foregroundColor(.primary)
+                        Spacer()
+                        Button(action: {
+                            withAnimation {
+                                switch selectedPeriod {
+                                case .week:
+                                    currentStartDate = Calendar.current.date(byAdding: .day, value: 7, to: currentStartDate) ?? currentStartDate
+                                case .month:
+                                    currentStartDate = Calendar.current.date(byAdding: .month, value: 1, to: currentStartDate) ?? currentStartDate
+                                case .year:
+                                    currentStartDate = Calendar.current.date(byAdding: .year, value: 1, to: currentStartDate) ?? currentStartDate
+                                }
+                            }
+                        }) {
+                            Image(systemName: "chevron.right.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(Color(.systemGray2))
+                        }
+                    }
+                    .padding(.horizontal)
                     BarChartMTView(
                         data: data,
                         period: selectedPeriod,
@@ -86,7 +125,6 @@ struct BarChartMissedTasksView: View {
                 }
             }
             .navigationTitle("Missed Tasks")
-            .background(Color.black.ignoresSafeArea())
         }
         .onChange(of: selectedPeriod) { _ in
             currentStartDate = Date()

@@ -22,13 +22,11 @@ struct AnalyticsView: View {
         let endPoint = heightPercentage - (heightPercentage / maxHeight) * absPos
         return endPoint.clamped(to: 0 ... heightPercentage)
     }
-    
     private func checkScrollPosition(_ scrollPosition: Double) -> Double {
         scrollPosition < minHeight
         ? calculateEndPointForScrollPosition(scrollPosition)
         : heightPercentage
     }
-    
     private func onScrollChange(_ scrollPosition: Double) {
         gradientEndPoint = checkScrollPosition(scrollPosition)
     }
@@ -45,7 +43,6 @@ struct AnalyticsView: View {
                         )
                 }
                 .frame(height: 0)
-                
                 VStack(alignment: .leading, spacing: 20) {
                     HStack {
                         Text("Selected period:")
@@ -71,9 +68,9 @@ struct AnalyticsView: View {
                     }
                     .padding(.horizontal)
                     .padding(.top, 8)
-                    
-                    // analytic blocks
                     VStack(spacing: 16) {
+                        StreakView(streak: viewModel.currentStreak(), motivationPhrase: viewModel.motivationPhrase())
+                            .padding([.leading, .trailing])
                         NavigationLink {
                             BarChartCompletedTasksView(initialPeriod: viewModel.selectedPeriod)
                         } label: {
@@ -86,7 +83,6 @@ struct AnalyticsView: View {
                             .padding([.leading, .trailing])
                         }
                         .buttonStyle(PlainButtonStyle())
-                        
                         NavigationLink {
                             BarChartMissedTasksView(initialPeriod: viewModel.selectedPeriod)
                         } label: {
@@ -99,6 +95,11 @@ struct AnalyticsView: View {
                             .padding([.leading, .trailing])
                         }
                         .buttonStyle(PlainButtonStyle())
+                        
+                        
+                        //                        if let trend = viewModel.trend(in: viewModel.selectedPeriod) {
+                        //                            TrendView(trend: trend)
+                        //                        }
                     }
                     .padding(.top, 10)
                 }

@@ -36,7 +36,7 @@ struct BarChartMTView: View {
                     y: .value("Missed Tasks", item.value)
                 )
                 .foregroundStyle(LinearGradient(
-                    gradient: Gradient(colors: [Color.red.opacity(0.8), Color.orange.opacity(0.8)]),
+                    gradient: Gradient(colors: [Color.red, Color.orange]),
                     startPoint: .top,
                     endPoint: .bottom
                 ))

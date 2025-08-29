@@ -24,6 +24,7 @@ final class TasksViewModel: ObservableObject {
     @Published var selectedDate: Date = Date()
     @Published var selectedPeriod: Period = .week
     
+    // MARK: - Private Properties
     private var calendarViewModel: CalendarGridViewModel?
     
     // MARK: - Initializer

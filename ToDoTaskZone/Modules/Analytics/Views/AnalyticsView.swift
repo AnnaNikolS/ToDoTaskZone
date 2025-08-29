@@ -10,6 +10,7 @@ import SwiftUI
 struct AnalyticsView: View {
     // MARK: - Properties
     @EnvironmentObject var viewModel: TasksViewModel
+    @StateObject private var trendViewModel = TrendViewModel()
     @State private var gradientEndPoint: Double = 0
     
     private let heightPercentage = 0.4
@@ -46,7 +47,7 @@ struct AnalyticsView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     HStack {
                         Text("Selected period:")
-                            .font(.subheadline)
+                            .font(.callout)
                             .foregroundStyle(.secondary)
                         Spacer()
                         Menu {
@@ -62,7 +63,7 @@ struct AnalyticsView: View {
                                 Text(viewModel.selectedPeriod.displayName)
                                 Image(systemName: "chevron.down")
                             }
-                            .font(.subheadline.bold())
+                            .font(.callout.bold())
                             .foregroundColor(.primary)
                         }
                     }
@@ -96,10 +97,11 @@ struct AnalyticsView: View {
                         }
                         .buttonStyle(PlainButtonStyle())
                         
-                        
-                        //                        if let trend = viewModel.trend(in: viewModel.selectedPeriod) {
-                        //                            TrendView(trend: trend)
-                        //                        }
+                        if trendViewModel.calculatePeriodData(for: viewModel.selectedPeriod, startDate: Date()).total > 0 &&
+                            trendViewModel.calculatePeriodData(for: viewModel.selectedPeriod, startDate: trendViewModel.previousPeriodStart(for: viewModel.selectedPeriod, startDate: Date())).total > 0 {
+                            TrendCards()
+                                .environmentObject(trendViewModel)
+                        }
                     }
                     .padding(.top, 10)
                 }
@@ -127,9 +129,14 @@ struct AnalyticsView: View {
         }
         .onAppear {
             UINavigationBarAppearance.setupAnalyticsNavigationBarAppearance()
+            trendViewModel.updateTrends(with: viewModel.tasks, for: viewModel.selectedPeriod, startDate: Date())
         }
         .onChange(of: viewModel.selectedPeriod) { newPeriod in
             viewModel.saveSelectedPeriod(newPeriod)
+            trendViewModel.updateTrends(with: viewModel.tasks, for: newPeriod, startDate: Date())
+        }
+        .onChange(of: viewModel.tasks) { _ in
+            trendViewModel.updateTrends(with: viewModel.tasks, for: viewModel.selectedPeriod, startDate: Date())
         }
     }
 }

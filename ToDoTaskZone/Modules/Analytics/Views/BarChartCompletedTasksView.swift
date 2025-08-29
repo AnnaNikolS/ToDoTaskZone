@@ -89,7 +89,7 @@ struct BarChartCompletedTasksView: View {
                             }
                         }) {
                             Image(systemName: "chevron.left.circle.fill")
-                                .font(.title2)
+                                .font(.title)
                                 .foregroundStyle(Color(.systemGray2))
                         }
                         Spacer()
@@ -110,7 +110,7 @@ struct BarChartCompletedTasksView: View {
                             }
                         }) {
                             Image(systemName: "chevron.right.circle.fill")
-                                .font(.title2)
+                                .font(.title)
                                 .foregroundStyle(Color(.systemGray2))
                         }
                     }

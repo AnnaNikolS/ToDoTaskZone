@@ -102,6 +102,14 @@ struct AnalyticsView: View {
                             TrendCards()
                                 .environmentObject(trendViewModel)
                         }
+                        NavigationLink {
+                            CategoryDetailView(period: viewModel.selectedPeriod)
+                        } label: {
+                            CategoryCardView()
+                                .id(viewModel.selectedPeriod)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PlainButtonStyle())
                     }
                     .padding(.top, 10)
                 }

@@ -35,6 +35,7 @@ final class TrendViewModel: ObservableObject {
         case .week:
             startDateAdjusted = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: startDate))
             endDate = calendar.date(byAdding: .day, value: 6, to: startDateAdjusted ?? startDate)
+            endDate = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: endDate ?? startDate)
         case .month:
             startDateAdjusted = calendar.date(from: calendar.dateComponents([.year, .month], from: startDate))
             endDate = calendar.date(byAdding: .month, value: 1, to: startDateAdjusted ?? startDate)?.addingTimeInterval(-1)

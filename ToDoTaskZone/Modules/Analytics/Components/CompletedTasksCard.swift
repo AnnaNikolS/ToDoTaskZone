@@ -25,17 +25,13 @@ struct CompletedTasksCard: View {
                     .bold()
                     .foregroundColor(Color(UIColor.legendTextColor))
                 Spacer()
-                HStack {
-                    Image(systemName: "chevron.forward.circle.fill")
-                        .font(.title2)
-                }
-                .foregroundStyle(Color(.systemGray2))
+                Image(systemName: "chevron.forward.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(Color(.systemGray2))
             }
-            
             Text("\(completedCount) of \(totalCount) tasks")
                 .font(.headline)
                 .foregroundColor(.secondary)
-            
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule()
@@ -62,7 +58,6 @@ struct CompletedTasksCard: View {
                 }
             }
             .frame(height: 12)
-            
             Text("\(Int(progress * 100))% completed")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
@@ -76,6 +71,7 @@ struct CompletedTasksCard: View {
         }
     }
     
+    // MARK: - Private methods
     private func calculateProgress() -> CGFloat {
         totalCount > 0 ? CGFloat(completedCount) / CGFloat(totalCount) : 0
     }

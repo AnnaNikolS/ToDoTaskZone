@@ -505,3 +505,83 @@ final class TasksViewModel: ObservableObject {
         saveContext()
     }
 }
+
+extension TasksViewModel {
+    func completedTasksByCategory(in period: Period) -> [Category: Int] {
+        let calendar = Calendar.current
+        let now = Date()
+        
+        var startDate: Date?
+        var endDate: Date?
+        
+        switch period {
+        case .week:
+            if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
+                startDate = weekStart
+                endDate = calendar.date(byAdding: .day, value: 7, to: weekStart)?.addingTimeInterval(-1)
+            }
+        case .month:
+            if let monthStart = calendar.dateInterval(of: .month, for: now)?.start {
+                startDate = monthStart
+                endDate = calendar.date(byAdding: .month, value: 1, to: monthStart)?.addingTimeInterval(-1)
+            }
+        case .year:
+            if let yearStart = calendar.dateInterval(of: .year, for: now)?.start {
+                startDate = yearStart
+                endDate = calendar.date(byAdding: .year, value: 1, to: yearStart)?.addingTimeInterval(-1)
+            }
+        }
+        
+        guard let from = startDate, let to = endDate else { return [:] }
+        
+        var counts: [Category: Int] = [:]
+        Category.allCases.forEach { category in
+            counts[category] = tasks.filter {
+                guard let taskDate = $0.date else { return false }
+                return $0.completed && taskDate >= from && taskDate <= to && $0.category == category
+            }.count
+        }
+        
+        return counts
+    }
+    
+    func missedTasksByCategory(in period: Period) -> [Category: Int] {
+        let calendar = Calendar.current
+        let now = Date()
+        
+        var startDate: Date?
+        var endDate: Date?
+        
+        switch period {
+        case .week:
+            if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
+                startDate = weekStart
+                endDate = calendar.date(byAdding: .day, value: 7, to: weekStart)?.addingTimeInterval(-1)
+            }
+        case .month:
+            if let monthStart = calendar.dateInterval(of: .month, for: now)?.start {
+                startDate = monthStart
+                endDate = calendar.date(byAdding: .month, value: 1, to: monthStart)?.addingTimeInterval(-1)
+            }
+        case .year:
+            if let yearStart = calendar.dateInterval(of: .year, for: now)?.start {
+                startDate = yearStart
+                endDate = calendar.date(byAdding: .year, value: 1, to: yearStart)?.addingTimeInterval(-1)
+            }
+        }
+        
+        guard let from = startDate, let to = endDate else { return [:] }
+        
+        var counts: [Category: Int] = [:]
+        Category.allCases.forEach { category in
+            counts[category] = tasks.filter {
+                guard let taskDate = $0.date else { return false }
+                let taskEndOfDay = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: taskDate)!
+                let isMissed = now > taskEndOfDay && !$0.completed
+                return taskDate >= from && taskDate <= to && isMissed && $0.category == category
+            }.count
+        }
+        
+        return counts
+    }
+}

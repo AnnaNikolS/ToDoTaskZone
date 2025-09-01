@@ -44,7 +44,7 @@ struct CategoryCardView: View {
         .padding()
         .background(Color(UIColor.cardColor))
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .padding([.leading, .trailing, .bottom])
+        .padding(.horizontal)
     }
     
     // MARK: - Subviews

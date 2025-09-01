@@ -8,13 +8,17 @@
 import Foundation
 
 final class TrendViewModel: ObservableObject {
+    // MARK: - Properties
     @Published var completionDifference: Int = 0
     @Published var missedDifference: Int = 0
+    @Published var selectedPeriod: Period = .week 
     private var tasks: [TaskEntity] = []
     private var calendar = Calendar.current
     
+    // MARK: - Methods
     func updateTrends(with tasks: [TaskEntity], for period: Period, startDate: Date) {
         self.tasks = tasks
+        self.selectedPeriod = period 
         let currentData = calculatePeriodData(for: period, startDate: startDate)
         let prevData = calculatePeriodData(for: period, startDate: previousPeriodStart(for: period, startDate: startDate))
         

@@ -18,6 +18,7 @@ struct TrendCards: View {
             Spacer()
         }
         .padding(.leading, 24)
+        .padding(.bottom, -8)
         HStack {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Completed tasks")

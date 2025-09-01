@@ -585,3 +585,73 @@ extension TasksViewModel {
         return counts
     }
 }
+
+extension TasksViewModel {
+    func mostActiveCategory(in period: Period) -> Category? {
+        let calendar = Calendar.current
+        var startDate: Date?
+        var endDate: Date?
+        
+        switch period {
+        case .week:
+            startDate = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date()))
+            endDate = calendar.date(byAdding: .day, value: 6, to: startDate ?? Date())
+            endDate = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: endDate ?? Date())
+        case .month:
+            startDate = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))
+            endDate = calendar.date(byAdding: .month, value: 1, to: startDate ?? Date())?.addingTimeInterval(-1)
+        case .year:
+            startDate = calendar.date(from: calendar.dateComponents([.year], from: Date()))
+            endDate = calendar.date(byAdding: .year, value: 1, to: startDate ?? Date())?.addingTimeInterval(-1)
+        }
+        
+        guard let from = startDate, let to = endDate else { return nil }
+        
+        let completedTasks = tasks.filter { task in
+            guard let taskDate = task.date else { return false }
+            return task.completed && taskDate >= from && taskDate <= to
+        }
+        
+        if completedTasks.isEmpty {
+            return nil
+        }
+        
+        let categoryCounts = Dictionary(grouping: completedTasks, by: { $0.category })
+            .mapValues { $0.count }
+        
+        let sortedCategories = categoryCounts.sorted {
+            if $0.value == $1.value {
+                return $0.key.rawValue < $1.key.rawValue
+            }
+            return $0.value > $1.value
+        }
+        
+        return sortedCategories.first?.key
+    }
+    
+    func hasTasks(in period: Period) -> Bool {
+        let calendar = Calendar.current
+        var startDate: Date?
+        var endDate: Date?
+        
+        switch period {
+        case .week:
+            startDate = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date()))
+            endDate = calendar.date(byAdding: .day, value: 6, to: startDate ?? Date())
+            endDate = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: endDate ?? Date())
+        case .month:
+            startDate = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))
+            endDate = calendar.date(byAdding: .month, value: 1, to: startDate ?? Date())?.addingTimeInterval(-1)
+        case .year:
+            startDate = calendar.date(from: calendar.dateComponents([.year], from: Date()))
+            endDate = calendar.date(byAdding: .year, value: 1, to: startDate ?? Date())?.addingTimeInterval(-1)
+        }
+        
+        guard let from = startDate, let to = endDate else { return false }
+        
+        return tasks.contains { task in
+            guard let taskDate = task.date else { return false }
+            return taskDate >= from && taskDate <= to
+        }
+    }
+}

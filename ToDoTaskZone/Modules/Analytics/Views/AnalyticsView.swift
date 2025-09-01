@@ -110,6 +110,9 @@ struct AnalyticsView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(PlainButtonStyle())
+                        CategoryInsightCard()
+                            .environmentObject(trendViewModel)
+                            .environmentObject(viewModel)
                     }
                     .padding(.top, 10)
                 }

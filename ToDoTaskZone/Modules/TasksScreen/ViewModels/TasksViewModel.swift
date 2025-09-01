@@ -15,14 +15,30 @@ final class TasksViewModel: ObservableObject {
     
     // MARK: - Published Properties
     @Published var tasks: [TaskEntity] = [] {
-        didSet { updateCalendarTasks() }
+        didSet {
+            updateCalendarTasks()
+            updateAnalyticsCache()
+        }
     }
     @Published var isAddTaskVisible = false
     @Published var searchText = ""
     @Published var currentDate = Date()
     @Published var showMiniCalendar: Bool = true
     @Published var selectedDate: Date = Date()
-    @Published var selectedPeriod: Period = .week
+    @Published var selectedPeriod: Period = .week {
+        didSet {
+            saveSelectedPeriod(selectedPeriod)
+            updateAnalyticsCache()
+        }
+    }
+    
+    // MARK: - Analytics Cache
+    @Published private var cachedCompletedTasksCount: [Period: Int] = [:]
+    @Published private var cachedMissedTasksCount: [Period: Int] = [:]
+    @Published private var cachedCompletedTasksByCategory: [Period: [Category: Int]] = [:]
+    @Published private var cachedMissedTasksByCategory: [Period: [Category: Int]] = [:]
+    @Published private var cachedMostActiveCategory: [Period: Category?] = [:]
+    @Published private var cachedHasTasks: [Period: Bool] = [:]
     
     // MARK: - Private Properties
     private var calendarViewModel: CalendarGridViewModel?
@@ -157,80 +173,127 @@ final class TasksViewModel: ObservableObject {
     }
     
     // MARK: - Analytics
-    func completedTasksCount(in period: Period) -> Int {
+    private func dateRange(for period: Period) -> (start: Date, end: Date)? {
         let calendar = Calendar.current
         let now = Date()
-        
-        var startDate: Date?
-        var endDate: Date?
         
         switch period {
         case .week:
             if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
-                startDate = weekStart
-                endDate = calendar.date(byAdding: .day, value: 7, to: weekStart)?.addingTimeInterval(-1)
+                let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart)?.addingTimeInterval(-1)
+                return (weekStart, weekEnd ?? now)
             }
-            
         case .month:
             if let monthStart = calendar.dateInterval(of: .month, for: now)?.start {
-                startDate = monthStart
-                endDate = calendar.date(byAdding: .month, value: 1, to: monthStart)?.addingTimeInterval(-1)
+                let monthEnd = calendar.date(byAdding: .month, value: 1, to: monthStart)?.addingTimeInterval(-1)
+                return (monthStart, monthEnd ?? now)
             }
-            
         case .year:
             if let yearStart = calendar.dateInterval(of: .year, for: now)?.start {
-                startDate = yearStart
-                endDate = calendar.date(byAdding: .year, value: 1, to: yearStart)?.addingTimeInterval(-1)
+                let yearEnd = calendar.date(byAdding: .year, value: 1, to: yearStart)?.addingTimeInterval(-1)
+                return (yearStart, yearEnd ?? now)
             }
         }
-        
-        guard let from = startDate, let to = endDate else { return 0 }
-        
-        let filteredTasks = tasks.filter {
-            $0.completed &&
-            ($0.date ?? Date()) >= from &&
-            ($0.date ?? Date()) <= to
-        }
-        
-        return filteredTasks.count
+        return nil
+    }
+    
+    func completedTasksCount(in period: Period) -> Int {
+        cachedCompletedTasksCount[period] ?? 0
     }
     
     func missedTasksCount(in period: Period) -> Int {
-        let calendar = Calendar.current
-        let now = Date()
-        
-        var startDate: Date?
-        var endDate: Date?
-        
-        switch period {
-        case .week:
-            if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
-                startDate = weekStart
-                endDate = calendar.date(byAdding: .day, value: 7, to: weekStart)?.addingTimeInterval(-1)
+        cachedMissedTasksCount[period] ?? 0
+    }
+    
+    func completedTasksByCategory(in period: Period) -> [Category: Int] {
+        cachedCompletedTasksByCategory[period] ?? [:]
+    }
+    
+    func missedTasksByCategory(in period: Period) -> [Category: Int] {
+        cachedMissedTasksByCategory[period] ?? [:]
+    }
+    
+    func mostActiveCategory(in period: Period) -> Category? {
+        cachedMostActiveCategory[period] ?? nil
+    }
+    
+    func hasTasks(in period: Period) -> Bool {
+        cachedHasTasks[period] ?? false
+    }
+    
+    private func updateAnalyticsCache() {
+        for period in Period.allCases {
+            guard let (startDate, endDate) = dateRange(for: period) else {
+                cachedCompletedTasksCount[period] = 0
+                cachedMissedTasksCount[period] = 0
+                cachedCompletedTasksByCategory[period] = [:]
+                cachedMissedTasksByCategory[period] = [:]
+                cachedMostActiveCategory[period] = nil
+                cachedHasTasks[period] = false
+                continue
             }
             
-        case .month:
-            if let monthStart = calendar.dateInterval(of: .month, for: now)?.start {
-                startDate = monthStart
-                endDate = calendar.date(byAdding: .month, value: 1, to: monthStart)?.addingTimeInterval(-1)
+            // Completed tasks count
+            cachedCompletedTasksCount[period] = tasks.filter {
+                guard let taskDate = $0.date else { return false }
+                return $0.completed && taskDate >= startDate && taskDate <= endDate
+            }.count
+            
+            // Missed tasks count
+            cachedMissedTasksCount[period] = tasks.filter {
+                guard let taskDate = $0.date else { return false }
+                let taskEndOfDay = Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: taskDate)!
+                let isMissed = Date() > taskEndOfDay && !$0.completed
+                return taskDate >= startDate && taskDate <= endDate && isMissed
+            }.count
+            
+            // Completed tasks by category
+            var completedCounts: [Category: Int] = [:]
+            Category.allCases.forEach { category in
+                completedCounts[category] = tasks.filter {
+                    guard let taskDate = $0.date else { return false }
+                    return $0.completed && taskDate >= startDate && taskDate <= endDate && $0.category == category
+                }.count
+            }
+            cachedCompletedTasksByCategory[period] = completedCounts
+            
+            // Missed tasks by category
+            var missedCounts: [Category: Int] = [:]
+            Category.allCases.forEach { category in
+                missedCounts[category] = tasks.filter {
+                    guard let taskDate = $0.date else { return false }
+                    let taskEndOfDay = Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: taskDate)!
+                    let isMissed = Date() > taskEndOfDay && !$0.completed
+                    return taskDate >= startDate && taskDate <= endDate && isMissed && $0.category == category
+                }.count
+            }
+            cachedMissedTasksByCategory[period] = missedCounts
+            
+            // Most active category
+            let completedTasks = tasks.filter { task in
+                guard let taskDate = task.date else { return false }
+                return task.completed && taskDate >= startDate && taskDate <= endDate
+            }
+            if completedTasks.isEmpty {
+                cachedMostActiveCategory[period] = nil
+            } else {
+                let categoryCounts = Dictionary(grouping: completedTasks, by: { $0.category })
+                    .mapValues { $0.count }
+                let sortedCategories = categoryCounts.sorted {
+                    if $0.value == $1.value {
+                        return $0.key.rawValue < $1.key.rawValue
+                    }
+                    return $0.value > $1.value
+                }
+                cachedMostActiveCategory[period] = sortedCategories.first?.key
             }
             
-        case .year:
-            if let yearStart = calendar.dateInterval(of: .year, for: now)?.start {
-                startDate = yearStart
-                endDate = calendar.date(byAdding: .year, value: 1, to: yearStart)?.addingTimeInterval(-1)
+            // Has tasks
+            cachedHasTasks[period] = tasks.contains { task in
+                guard let taskDate = task.date else { return false }
+                return taskDate >= startDate && taskDate <= endDate
             }
         }
-        
-        guard let from = startDate, let to = endDate else { return 0 }
-        
-        let filteredTasks = tasks.filter { task in
-            guard let taskDate = task.date else { return false }
-            let taskEndOfDay = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: taskDate)!
-            let isMissed = now > taskEndOfDay && !task.completed
-            return taskDate >= from && taskDate <= to && isMissed
-        }
-        return filteredTasks.count
     }
     
     func totalTasksCount(in period: Period) -> Int {
@@ -298,7 +361,7 @@ final class TasksViewModel: ObservableObject {
         }
         return streak
     }
-   
+    
     func motivationPhrase() -> String {
         let streak = currentStreak()
         
@@ -503,155 +566,5 @@ final class TasksViewModel: ObservableObject {
         }
         settings.setValue(period.rawValue, forKey: "period")
         saveContext()
-    }
-}
-
-extension TasksViewModel {
-    func completedTasksByCategory(in period: Period) -> [Category: Int] {
-        let calendar = Calendar.current
-        let now = Date()
-        
-        var startDate: Date?
-        var endDate: Date?
-        
-        switch period {
-        case .week:
-            if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
-                startDate = weekStart
-                endDate = calendar.date(byAdding: .day, value: 7, to: weekStart)?.addingTimeInterval(-1)
-            }
-        case .month:
-            if let monthStart = calendar.dateInterval(of: .month, for: now)?.start {
-                startDate = monthStart
-                endDate = calendar.date(byAdding: .month, value: 1, to: monthStart)?.addingTimeInterval(-1)
-            }
-        case .year:
-            if let yearStart = calendar.dateInterval(of: .year, for: now)?.start {
-                startDate = yearStart
-                endDate = calendar.date(byAdding: .year, value: 1, to: yearStart)?.addingTimeInterval(-1)
-            }
-        }
-        
-        guard let from = startDate, let to = endDate else { return [:] }
-        
-        var counts: [Category: Int] = [:]
-        Category.allCases.forEach { category in
-            counts[category] = tasks.filter {
-                guard let taskDate = $0.date else { return false }
-                return $0.completed && taskDate >= from && taskDate <= to && $0.category == category
-            }.count
-        }
-        
-        return counts
-    }
-    
-    func missedTasksByCategory(in period: Period) -> [Category: Int] {
-        let calendar = Calendar.current
-        let now = Date()
-        
-        var startDate: Date?
-        var endDate: Date?
-        
-        switch period {
-        case .week:
-            if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
-                startDate = weekStart
-                endDate = calendar.date(byAdding: .day, value: 7, to: weekStart)?.addingTimeInterval(-1)
-            }
-        case .month:
-            if let monthStart = calendar.dateInterval(of: .month, for: now)?.start {
-                startDate = monthStart
-                endDate = calendar.date(byAdding: .month, value: 1, to: monthStart)?.addingTimeInterval(-1)
-            }
-        case .year:
-            if let yearStart = calendar.dateInterval(of: .year, for: now)?.start {
-                startDate = yearStart
-                endDate = calendar.date(byAdding: .year, value: 1, to: yearStart)?.addingTimeInterval(-1)
-            }
-        }
-        
-        guard let from = startDate, let to = endDate else { return [:] }
-        
-        var counts: [Category: Int] = [:]
-        Category.allCases.forEach { category in
-            counts[category] = tasks.filter {
-                guard let taskDate = $0.date else { return false }
-                let taskEndOfDay = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: taskDate)!
-                let isMissed = now > taskEndOfDay && !$0.completed
-                return taskDate >= from && taskDate <= to && isMissed && $0.category == category
-            }.count
-        }
-        
-        return counts
-    }
-}
-
-extension TasksViewModel {
-    func mostActiveCategory(in period: Period) -> Category? {
-        let calendar = Calendar.current
-        var startDate: Date?
-        var endDate: Date?
-        
-        switch period {
-        case .week:
-            startDate = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date()))
-            endDate = calendar.date(byAdding: .day, value: 6, to: startDate ?? Date())
-            endDate = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: endDate ?? Date())
-        case .month:
-            startDate = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))
-            endDate = calendar.date(byAdding: .month, value: 1, to: startDate ?? Date())?.addingTimeInterval(-1)
-        case .year:
-            startDate = calendar.date(from: calendar.dateComponents([.year], from: Date()))
-            endDate = calendar.date(byAdding: .year, value: 1, to: startDate ?? Date())?.addingTimeInterval(-1)
-        }
-        
-        guard let from = startDate, let to = endDate else { return nil }
-        
-        let completedTasks = tasks.filter { task in
-            guard let taskDate = task.date else { return false }
-            return task.completed && taskDate >= from && taskDate <= to
-        }
-        
-        if completedTasks.isEmpty {
-            return nil
-        }
-        
-        let categoryCounts = Dictionary(grouping: completedTasks, by: { $0.category })
-            .mapValues { $0.count }
-        
-        let sortedCategories = categoryCounts.sorted {
-            if $0.value == $1.value {
-                return $0.key.rawValue < $1.key.rawValue
-            }
-            return $0.value > $1.value
-        }
-        
-        return sortedCategories.first?.key
-    }
-    
-    func hasTasks(in period: Period) -> Bool {
-        let calendar = Calendar.current
-        var startDate: Date?
-        var endDate: Date?
-        
-        switch period {
-        case .week:
-            startDate = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date()))
-            endDate = calendar.date(byAdding: .day, value: 6, to: startDate ?? Date())
-            endDate = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: endDate ?? Date())
-        case .month:
-            startDate = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))
-            endDate = calendar.date(byAdding: .month, value: 1, to: startDate ?? Date())?.addingTimeInterval(-1)
-        case .year:
-            startDate = calendar.date(from: calendar.dateComponents([.year], from: Date()))
-            endDate = calendar.date(byAdding: .year, value: 1, to: startDate ?? Date())?.addingTimeInterval(-1)
-        }
-        
-        guard let from = startDate, let to = endDate else { return false }
-        
-        return tasks.contains { task in
-            guard let taskDate = task.date else { return false }
-            return taskDate >= from && taskDate <= to
-        }
     }
 }

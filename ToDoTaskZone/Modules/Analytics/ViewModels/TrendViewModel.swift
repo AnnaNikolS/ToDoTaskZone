@@ -11,27 +11,43 @@ final class TrendViewModel: ObservableObject {
     // MARK: - Properties
     @Published var completionDifference: Int = 0
     @Published var missedDifference: Int = 0
-    @Published var selectedPeriod: Period = .week 
+    @Published var hasTrendData: [String: Bool] = [:]
     private var tasks: [TaskEntity] = []
     private var calendar = Calendar.current
+    private var cachedPeriodData: [String: (completed: Int, missed: Int, total: Int)] = [:]
     
     // MARK: - Methods
     func updateTrends(with tasks: [TaskEntity], for period: Period, startDate: Date) {
-        self.tasks = tasks
-        self.selectedPeriod = period 
-        let currentData = calculatePeriodData(for: period, startDate: startDate)
-        let prevData = calculatePeriodData(for: period, startDate: previousPeriodStart(for: period, startDate: startDate))
+        if self.tasks != tasks {
+            cachedPeriodData.removeAll()
+            self.tasks = tasks
+        }
         
-        let currentCompleted = currentData.completed
-        let prevCompleted = prevData.completed
-        let currentMissed = currentData.missed
-        let prevMissed = prevData.missed
+        let currentKey = periodKey(period: period, date: startDate)
+        let prevKey = periodKey(period: period, date: previousPeriodStart(for: period, startDate: startDate))
         
-        completionDifference = currentCompleted - prevCompleted
-        missedDifference = currentMissed - prevMissed
+        let currentData = calculatePeriodData(for: period, startDate: startDate, key: currentKey)
+        let prevData = calculatePeriodData(for: period, startDate: previousPeriodStart(for: period, startDate: startDate), key: prevKey)
+        
+        cachedPeriodData[currentKey] = currentData
+        cachedPeriodData[prevKey] = prevData
+        
+        completionDifference = currentData.completed - prevData.completed
+        missedDifference = currentData.missed - prevData.missed
+        hasTrendData[currentKey] = currentData.total > 0 && prevData.total > 0
     }
     
-    func calculatePeriodData(for period: Period, startDate: Date) -> (completed: Int, missed: Int, total: Int) {
+    func periodKey(period: Period, date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = period == .week ? "yyyy-ww" : period == .month ? "yyyy-MM" : "yyyy"
+        return "\(period.rawValue)-\(formatter.string(from: date))"
+    }
+    
+    func calculatePeriodData(for period: Period, startDate: Date, key: String) -> (completed: Int, missed: Int, total: Int) {
+        if let cached = cachedPeriodData[key], cached.total > 0 {
+            return cached
+        }
+        
         var startDateAdjusted: Date?
         var endDate: Date?
         
@@ -78,3 +94,4 @@ final class TrendViewModel: ObservableObject {
         }
     }
 }
+

@@ -12,13 +12,9 @@ struct CategoryInsightCard: View {
     @EnvironmentObject var viewModel: TasksViewModel
     @EnvironmentObject var trendViewModel: TrendViewModel
     
-    private var selectedPeriod: Period {
-        trendViewModel.selectedPeriod
-    }
-    
     // MARK: - Body
     var body: some View {
-        let category = viewModel.mostActiveCategory(in: selectedPeriod)
+        let category = viewModel.mostActiveCategory(in: viewModel.selectedPeriod)
         
         VStack {
             if let category = category, category != .notSelected {
@@ -68,3 +64,4 @@ struct CategoryInsightCard: View {
         .environmentObject(TasksViewModel())
         .environmentObject(TrendViewModel())
 }
+

@@ -23,11 +23,11 @@ struct AnalyticsView: View {
         let endPoint = heightPercentage - (heightPercentage / maxHeight) * absPos
         return endPoint.clamped(to: 0 ... heightPercentage)
     }
+    
     private func checkScrollPosition(_ scrollPosition: Double) -> Double {
-        scrollPosition < minHeight
-        ? calculateEndPointForScrollPosition(scrollPosition)
-        : heightPercentage
+        scrollPosition < minHeight ? calculateEndPointForScrollPosition(scrollPosition) : heightPercentage
     }
+    
     private func onScrollChange(_ scrollPosition: Double) {
         gradientEndPoint = checkScrollPosition(scrollPosition)
     }
@@ -45,76 +45,10 @@ struct AnalyticsView: View {
                 }
                 .frame(height: 0)
                 VStack(alignment: .leading, spacing: 20) {
-                    HStack {
-                        Text("Selected period:")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Menu {
-                            Picker(selection: $viewModel.selectedPeriod, label: EmptyView()) {
-                                ForEach(Period.allCases, id: \.self) { period in
-                                    Text(period.displayName).tag(period)
-                                }
-                            }
-                            .pickerStyle(.inline)
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "calendar")
-                                Text(viewModel.selectedPeriod.displayName)
-                                Image(systemName: "chevron.down")
-                            }
-                            .font(.callout.bold())
-                            .foregroundColor(.primary)
-                        }
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 8)
-                    VStack(spacing: 16) {
-                        StreakView(streak: viewModel.currentStreak(), motivationPhrase: viewModel.motivationPhrase())
-                            .padding([.leading, .trailing])
-                        NavigationLink {
-                            BarChartCompletedTasksView(initialPeriod: viewModel.selectedPeriod)
-                        } label: {
-                            CompletedTasksCard(
-                                completedCount: viewModel.completedTasksCount(in: viewModel.selectedPeriod),
-                                totalCount: viewModel.totalTasksCount(in: viewModel.selectedPeriod)
-                            )
-                            .id(viewModel.selectedPeriod)
-                            .contentShape(Rectangle())
-                            .padding([.leading, .trailing])
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        NavigationLink {
-                            BarChartMissedTasksView(initialPeriod: viewModel.selectedPeriod)
-                        } label: {
-                            MissedTasksCard(
-                                missedCount: viewModel.missedTasksCount(in: viewModel.selectedPeriod),
-                                totalCount: viewModel.totalTasksCount(in: viewModel.selectedPeriod)
-                            )
-                            .id(viewModel.selectedPeriod)
-                            .contentShape(Rectangle())
-                            .padding([.leading, .trailing])
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        
-                        if trendViewModel.calculatePeriodData(for: viewModel.selectedPeriod, startDate: Date()).total > 0 &&
-                            trendViewModel.calculatePeriodData(for: viewModel.selectedPeriod, startDate: trendViewModel.previousPeriodStart(for: viewModel.selectedPeriod, startDate: Date())).total > 0 {
-                            TrendCards()
-                                .environmentObject(trendViewModel)
-                        }
-                        NavigationLink {
-                            CategoryDetailView(period: viewModel.selectedPeriod)
-                        } label: {
-                            CategoryCardView()
-                                .id(viewModel.selectedPeriod)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        CategoryInsightCard()
-                            .environmentObject(trendViewModel)
-                            .environmentObject(viewModel)
-                    }
-                    .padding(.top, 10)
+                    periodPicker
+                    AnalyticsCardsView()
+                        .environmentObject(viewModel)
+                        .environmentObject(trendViewModel)
                 }
             }
             .coordinateSpace(name: "scroll")
@@ -149,6 +83,33 @@ struct AnalyticsView: View {
         .onChange(of: viewModel.tasks) { _ in
             trendViewModel.updateTrends(with: viewModel.tasks, for: viewModel.selectedPeriod, startDate: Date())
         }
+    }
+    
+    private var periodPicker: some View {
+        HStack {
+            Text("Selected period:")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Menu {
+                Picker(selection: $viewModel.selectedPeriod, label: EmptyView()) {
+                    ForEach(Period.allCases, id: \.self) { period in
+                        Text(period.displayName).tag(period)
+                    }
+                }
+                .pickerStyle(.inline)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "calendar")
+                    Text(viewModel.selectedPeriod.displayName)
+                    Image(systemName: "chevron.down")
+                }
+                .font(.callout.bold())
+                .foregroundColor(.primary)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.top, 8)
     }
 }
 

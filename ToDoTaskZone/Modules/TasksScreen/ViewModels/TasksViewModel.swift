@@ -31,6 +31,7 @@ final class TasksViewModel: ObservableObject {
             updateAnalyticsCache()
         }
     }
+    @Published var navigateToHome = false
     
     // MARK: - Analytics Cache
     @Published private var cachedCompletedTasksCount: [Period: Int] = [:]
@@ -369,11 +370,11 @@ final class TasksViewModel: ObservableObject {
         case 0:
             return "Let's get started! You can do more today!"
         case 1...2:
-            return "Good start! Keep the streak going! \(streak)-day streak!"
+            return "Good start! Keep the streak going! \(streak) - day streak!"
         case 3...4:
-            return "Nice streak! \(streak) days—don’t break it!"
+            return "Nice streak! \(streak) days — don’t break it!"
         case 5...:
-            return "Amazing! You're on fire! \(streak)-day streak!"
+            return "Amazing! You're on fire! \(streak) - day streak!"
         default:
             return "Let's get started! You can do more today!"
         }

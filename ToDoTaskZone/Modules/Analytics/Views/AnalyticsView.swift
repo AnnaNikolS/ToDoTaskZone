@@ -44,7 +44,11 @@ struct AnalyticsView: View {
                         )
                 }
                 .frame(height: 0)
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading) {
+                    StreakView(streak: viewModel.currentStreak(), motivationPhrase: viewModel.motivationPhrase())
+                        .padding([.leading, .trailing])
+                    CompletedTodayCard()
+                        .padding([.leading, .trailing])
                     periodPicker
                     AnalyticsCardsView()
                         .environmentObject(viewModel)
@@ -87,9 +91,6 @@ struct AnalyticsView: View {
     
     private var periodPicker: some View {
         HStack {
-            Text("Selected period:")
-                .font(.callout)
-                .foregroundStyle(.secondary)
             Spacer()
             Menu {
                 Picker(selection: $viewModel.selectedPeriod, label: EmptyView()) {

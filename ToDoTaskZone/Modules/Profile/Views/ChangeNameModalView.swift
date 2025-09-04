@@ -17,7 +17,7 @@ struct ChangeNameModalView: View {
     // MARK: - Body
     var body: some View {
         ZStack {
-            Color.black.opacity(animateContent ? 0.2 : 0.0)
+            Color(UIColor.systemBackground).opacity(animateContent ? 0.4 : 0.0)
                 .ignoresSafeArea()
                 .onTapGesture {
                     withAnimation(.easeInOut(duration: 0.25)) {
@@ -48,7 +48,7 @@ struct ChangeNameModalView: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
-                            .background(Color(UIColor.systemGray3))
+                            .background(.gray.opacity(0.8))
                             .cornerRadius(8)
                     }
                     .padding(.leading)
@@ -72,7 +72,7 @@ struct ChangeNameModalView: View {
                 }
             }
             .padding()
-            .background( TransparentBlurView(removeAllFilters: false)
+            .background(TransparentBlurView(removeAllFilters: false)
                 .blur(radius: 0, opaque: true)
                 .background(.white.opacity(0.05)))
             .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))

@@ -25,7 +25,7 @@ struct ProfileRow: View, Identifiable {
                 .foregroundColor(.gray)
         }
         .padding()
-        .background(Color(.secondarySystemBackground).opacity(0.4))
+        .background(Color(.secondarySystemBackground).opacity(0.7))
         .cornerRadius(10)
     }
 }

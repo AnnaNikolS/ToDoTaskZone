@@ -28,7 +28,3 @@ struct TransparentBlurView: UIViewRepresentable {
         }
     }
 }
-
-#Preview {
-    TransparentBlurView()
-}

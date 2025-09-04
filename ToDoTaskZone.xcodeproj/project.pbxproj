@@ -94,6 +94,8 @@
 			);
 			mainGroup = E63F1F552E2C3CA400B36897;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E63F1F5F2E2C3CA400B36897 /* Products */;
 			projectDirPath = "";

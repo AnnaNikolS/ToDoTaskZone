@@ -15,4 +15,3 @@ enum Priority: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 }
-

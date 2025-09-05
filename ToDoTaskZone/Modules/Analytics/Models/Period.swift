@@ -6,11 +6,12 @@
 //
 
 import Foundation
+import SwiftUI
 
 enum Period: String, CaseIterable {
     case week, month, year
     
-    var displayName: String {
+    var displayName: LocalizedStringKey {
         switch self {
         case .week: return "This Week"
         case .month: return "This Month"

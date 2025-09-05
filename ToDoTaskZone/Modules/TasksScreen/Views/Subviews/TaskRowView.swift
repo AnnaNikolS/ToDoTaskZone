@@ -19,16 +19,17 @@ struct TaskRowView: View {
         HStack {
             let category = viewModel.task.category
             VStack(alignment: .leading, spacing: 8) {
-                Text(viewModel.task.title?.isEmpty == false ? viewModel.task.title! : "No title")
+                // TODO: с локалью разобраться
+                Text(viewModel.task.title?.isEmpty == false ? viewModel.task.title! : String(localized: "no_title"))
                     .font(.title2)
                     .padding(.vertical, -4)
-                Text(viewModel.task.details?.isEmpty == false ? viewModel.task.details! : "No details")
+                Text(viewModel.task.details?.isEmpty == false ? viewModel.task.details! : String(localized: "no_details"))
                     .foregroundStyle(.gray)
                     .padding(.vertical, -4)
                 HStack(spacing: 4) {
                     Image(systemName: category.iconName)
                         .foregroundStyle(category.color)
-                    Text(category.rawValue)
+                    Text(category.localizedName)
                         .font(.subheadline)
                         .foregroundColor(category.color)
                 }

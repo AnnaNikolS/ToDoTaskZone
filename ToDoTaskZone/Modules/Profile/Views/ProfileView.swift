@@ -32,9 +32,16 @@ struct ProfileView: View {
                         
                         // MARK: - Settings Section
                         VStack(spacing: 16) {
-                            SectionView(title: "Settings", items: [
-                                ProfileRow(icon: "gearshape", title: "App Settings")
-                            ])
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Settings")
+                                    .font(.headline)
+                                    .foregroundColor(Color(.legendTextColor))
+                                    .padding(.horizontal)
+                                
+                                NavigationLink(destination: AppSettingsView()) {
+                                    ProfileRow(icon: "gearshape", titleKey: "App Settings")
+                                }
+                            }
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("Account")
                                     .font(.headline)
@@ -43,30 +50,30 @@ struct ProfileView: View {
                                 Button(action: {
                                     showChangeNameModal = true
                                 }) {
-                                    ProfileRow(icon: "person", title: "Change account name")
+                                    ProfileRow(icon: "person", titleKey: "Change account name")
                                 }
                                 Button(action: {
                                     showChangeAvatarModal = true
                                 }) {
-                                    ProfileRow(icon: "photo", title: "Change account Image")
+                                    ProfileRow(icon: "photo", titleKey: "Change account image")
                                 }
                             }
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("Uptodo")
+                                Text("Task Zone")
                                     .font(.headline)
                                     .foregroundColor(Color(.legendTextColor))
                                     .padding(.horizontal)
                                 
                                 NavigationLink(destination: AboutUsView()) {
-                                    ProfileRow(icon: "info.circle", title: "About Us")
+                                    ProfileRow(icon: "info.circle", titleKey: "About Us")
                                 }
                                 
                                 NavigationLink(destination: FAQView()) {
-                                    ProfileRow(icon: "questionmark.circle", title: "FAQ")
+                                    ProfileRow(icon: "questionmark.circle", titleKey: "FAQ")
                                 }
                                 
                                 NavigationLink(destination: HelpFeedbackView()) {
-                                    ProfileRow(icon: "questionmark.bubble", title: "Help & Feedback")
+                                    ProfileRow(icon: "questionmark.bubble", titleKey: "Help & Feedback")
                                 }
                             }
                         }

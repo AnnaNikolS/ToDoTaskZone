@@ -17,7 +17,7 @@ enum Category: String, CaseIterable, Identifiable {
     case health      = "Health"
     case movie       = "Movie"
     case social      = "Social"
-    case home        = "Home"
+    case home        = "category home"
     
     var id: String { rawValue }
     
@@ -49,5 +49,13 @@ enum Category: String, CaseIterable, Identifiable {
         case .social:      return .brightMint
         case .home:        return .green
         }
+    }
+    
+    var localizedName: LocalizedStringKey {
+        LocalizedStringKey(rawValue)
+    }
+    
+    var localizedString: String {
+        NSLocalizedString(rawValue, comment: "")
     }
 }

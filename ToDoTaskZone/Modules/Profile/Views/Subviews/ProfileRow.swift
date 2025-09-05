@@ -11,14 +11,14 @@ struct ProfileRow: View, Identifiable {
     // MARK: - Properties
     let id = UUID()
     var icon: String
-    var title: String
+    var titleKey: LocalizedStringKey
     
     // MARK: - Body
     var body: some View {
         HStack {
             RadialGradientIcons(systemName: icon, startRadius: 5, endRadius: 25)
                 .frame(width: 24)
-            Text(title)
+            Text(titleKey)
                 .foregroundColor(Color(.legendTextColor))
             Spacer()
             Image(systemName: "chevron.right")

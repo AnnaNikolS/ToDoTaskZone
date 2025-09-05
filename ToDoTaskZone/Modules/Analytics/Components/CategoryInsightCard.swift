@@ -22,7 +22,7 @@ struct CategoryInsightCard: View {
                     Image(systemName: category.iconName)
                         .foregroundStyle(category.color)
                         .font(.title2)
-                    Text("Category \(category.rawValue.prefix(15)) is your most active.")
+                    Text("Category \(category.localizedString.prefix(15)) is your most active.")
                         .font(.headline)
                         .foregroundStyle(.primary)
                         .frame(maxWidth: .infinity, alignment: .leading)

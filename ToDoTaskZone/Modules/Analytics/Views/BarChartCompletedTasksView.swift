@@ -122,7 +122,7 @@ struct BarChartCompletedTasksView: View {
                     )
                 }
             }
-            .navigationTitle("Completed tasks")
+            .navigationTitle("Completed tasks for details chart")
         }
         .onChange(of: selectedPeriod) { _ in
             currentStartDate = Date()

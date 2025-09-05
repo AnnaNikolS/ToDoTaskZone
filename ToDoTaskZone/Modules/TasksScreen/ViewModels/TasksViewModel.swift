@@ -363,20 +363,20 @@ final class TasksViewModel: ObservableObject {
         return streak
     }
     
-    func motivationPhrase() -> String {
+    func motivationPhrase() -> LocalizedStringKey {
         let streak = currentStreak()
         
         switch streak {
         case 0:
-            return "Let's get started! You can do more today!"
+            return "motivation_start"
         case 1...2:
-            return "Good start! Keep the streak going! \(streak) - day streak!"
+            return "motivation_good_start \(streak)"
         case 3...4:
-            return "Nice streak! \(streak) days — don’t break it!"
+            return "motivation_nice_streak \(streak)"
         case 5...:
-            return "Amazing! You're on fire! \(streak) - day streak!"
+            return "motivation_amazing \(streak)"
         default:
-            return "Let's get started! You can do more today!"
+            return "motivation_start"
         }
     }
     

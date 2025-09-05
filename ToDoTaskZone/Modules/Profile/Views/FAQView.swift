@@ -8,19 +8,20 @@
 import SwiftUI
 
 struct FAQView: View {
-    let faqs = [
-        ("How are task priorities calculated?", "Priorities are based on the Eisenhower Matrix: 'High' for urgent and important, 'Core' for important but not urgent, 'Quick' for urgent but not important, and 'Low' for neither urgent nor important."),
-        ("How to add a new task?", "Click the "+" button on the main screen in the upper right corner, enter the data and save."),
-        ("How can I view tasks from another day?", "On the Home screen, select a date on the calendar to see tasks for that day. Tap the arrow in the top right corner to expand to a monthly view."),
-        ("What do the dots under dates in the calendar mean?", "No dot means no tasks were added. A white dot indicates uncompleted tasks, while a green dot shows all tasks for that day are done."),
-        ("How is my streak calculated?", "Your streak grows if you complete at least one task daily. It resets to zero if you miss a day with no completions."),
-        ("Why don’t I see cards comparing missed/completed tasks with the previous period?", "These cards won’t appear if no data exists for the previous period."),
-        ("Where can I check my current task completion percentage?", "Go to the Analytics screen to see your completed tasks and today’s completion percentage.")
+    let faqs: [(question: LocalizedStringKey, answer: LocalizedStringKey)] = [
+        ("faq_q1", "faq_a1"),
+        ("faq_q2", "faq_a2"),
+        ("faq_q3", "faq_a3"),
+        ("faq_q4", "faq_a4"),
+        ("faq_q5", "faq_a5"),
+        ("faq_q6", "faq_a6"),
+        ("faq_q7", "faq_a7")
     ]
-    
     var body: some View {
         List {
-            ForEach(faqs, id: \.0) { question, answer in
+            ForEach(faqs.indices, id: \.self) { index in
+                let question = faqs[index].question
+                let answer = faqs[index].answer
                 DisclosureGroup(question) {
                     Text(answer)
                         .font(.body)
@@ -30,6 +31,7 @@ struct FAQView: View {
         }
         .navigationTitle("FAQ")
         .navigationBarTitleDisplayMode(.inline)
+        .scrollIndicators(.hidden)
     }
 }
 

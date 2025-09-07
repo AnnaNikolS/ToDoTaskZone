@@ -91,10 +91,10 @@ struct CategoryCardView: View {
                         Circle()
                             .fill(item.category.color)
                             .frame(width: 8, height: 8)
-                        Text(item.category == .notSelected ? "Other" : item.category.localizedName)
+                        Text(item.category == .notSelected ? "Other".localized : item.category.localizedName)
                             .font(.headline)
                             .minimumScaleFactor(0.8)
-                        Text("\(item.count) (\(Int(item.percentage))%)")
+                        Text("\(Int(item.percentage))%")
                             .font(.headline.bold())
                             .minimumScaleFactor(0.8)
                     }

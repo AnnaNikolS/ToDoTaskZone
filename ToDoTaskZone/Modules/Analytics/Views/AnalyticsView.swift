@@ -11,6 +11,7 @@ struct AnalyticsView: View {
     // MARK: - Properties
     @EnvironmentObject var viewModel: TasksViewModel
     @StateObject private var trendViewModel = TrendViewModel()
+    @EnvironmentObject var languageManager: LanguageManager
     @State private var gradientEndPoint: Double = 0
     
     private let heightPercentage = 0.4
@@ -59,7 +60,8 @@ struct AnalyticsView: View {
             .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
                 onScrollChange(value.y)
             }
-            .navigationTitle("Analytics")
+            .navigationTitle(Text("Analytics".localized))
+            .id(languageManager.locale.identifier)
             .scrollIndicators(.never)
             .navigationBarTitleDisplayMode(.large)
             .background(
@@ -117,4 +119,6 @@ struct AnalyticsView: View {
 #Preview {
     AnalyticsView()
         .environmentObject(TasksViewModel())
+        .environment(\.locale, LanguageManager().locale)
+        .environmentObject(LanguageManager())
 }

@@ -8,23 +8,24 @@
 import SwiftUI
 
 struct ProfileRow: View, Identifiable {
-    // MARK: - Properties
     let id = UUID()
     var icon: String
-    var titleKey: LocalizedStringKey
+    var titleKey: String
     
-    // MARK: - Body
     var body: some View {
         HStack {
             RadialGradientIcons(systemName: icon, startRadius: 5, endRadius: 25)
-                .frame(width: 24)
-            Text(titleKey)
+                .frame(width: 20, height: 20)
+                .scaledToFit()
+            Text(titleKey.localized)
                 .foregroundColor(Color(.legendTextColor))
+                .padding(.leading, 4)
             Spacer()
             Image(systemName: "chevron.right")
                 .foregroundColor(.gray)
         }
         .padding()
+        .frame(height: 54)
         .background(Color(.secondarySystemBackground).opacity(0.7))
         .cornerRadius(10)
     }

@@ -10,6 +10,7 @@ import SwiftUI
 struct TasksView: View {
     // MARK: - Properties
     @EnvironmentObject var tasksViewModel: TasksViewModel
+    @EnvironmentObject var languageManager: LanguageManager
     @ObservedObject var calendarViewModel: CalendarGridViewModel
     @State private var showCompletedTasks = false
     
@@ -25,7 +26,8 @@ struct TasksView: View {
                 }
                 .padding(.bottom, 32)
             }
-            .navigationTitle("Tasks")
+            .navigationTitle(Text("Tasks".localized))
+            .id(languageManager.locale.identifier)
             .toolbar {
                 calendarToggleButton
                 addTaskButton
@@ -170,4 +172,5 @@ struct TaskSectionView: View {
     )
     .environmentObject(vc)
     .environment(\.managedObjectContext, PersistenceController.shared.container.viewContext)
+    .environmentObject(LanguageManager())
 }

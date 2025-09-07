@@ -16,7 +16,7 @@ enum Priority: String, CaseIterable, Identifiable {
     
     var id: String { rawValue }
     
-    var localizedName: LocalizedStringKey {
-        LocalizedStringKey(rawValue)
+    var localizedName: String {
+        rawValue.localized
     }
 }

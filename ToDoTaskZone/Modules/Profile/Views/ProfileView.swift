@@ -12,6 +12,7 @@ struct ProfileView: View {
     @State private var showChangeNameModal = false
     @State private var showChangeAvatarModal = false
     @StateObject private var manager = UserProfileManager.shared
+    @EnvironmentObject var languageManager: LanguageManager
     
     // MARK: - Body
     var body: some View {
@@ -33,14 +34,11 @@ struct ProfileView: View {
                         // MARK: - Settings Section
                         VStack(spacing: 16) {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("Settings")
+                                Text("App Settings")
                                     .font(.headline)
                                     .foregroundColor(Color(.legendTextColor))
                                     .padding(.horizontal)
-                                
-                                NavigationLink(destination: AppSettingsView()) {
-                                    ProfileRow(icon: "gearshape", titleKey: "App Settings")
-                                }
+                                LanguageProfileRow()
                             }
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("Account")
@@ -101,7 +99,8 @@ struct ProfileView: View {
                     }
                     .padding(.horizontal)
                 }
-                .navigationTitle("Profile")
+                .navigationTitle(Text("Profile".localized))
+                .id(languageManager.locale.identifier)
                 .navigationBarTitleDisplayMode(.inline)
             }
             // MARK: - Modals
@@ -117,4 +116,5 @@ struct ProfileView: View {
 
 #Preview {
     ProfileView()
+        .environmentObject(LanguageManager())
 }

@@ -51,11 +51,7 @@ enum Category: String, CaseIterable, Identifiable {
         }
     }
     
-    var localizedName: LocalizedStringKey {
-        LocalizedStringKey(rawValue)
-    }
-    
-    var localizedString: String {
-        NSLocalizedString(rawValue, comment: "")
+    var localizedName: String {
+        rawValue.localized
     }
 }

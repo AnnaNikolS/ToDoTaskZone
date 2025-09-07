@@ -14,8 +14,30 @@ final class CalendarGridViewModel: ObservableObject {
     @Published var selectedDate: Date? = nil
     @Published var tasks: [TaskEntity]
     
-    private let calendar = Calendar.current
-    private let weekdays = ["M", "T", "W", "T", "F", "S", "S"]
+    private var locale: Locale {
+        Locale(
+            identifier: UserDefaults.standard.string(forKey: "selectedLanguage")
+            ?? Locale.preferredLanguages.first
+            ?? "ru"
+        )
+    }
+    
+    private var calendar: Calendar {
+        var cal = Calendar.current
+        cal.locale = locale
+        cal.firstWeekday = 2
+        return cal
+    }
+    
+    var weekdaysArray: [String] {
+        let langCode = locale.language.languageCode?.identifier ?? "ru"
+        
+        if langCode.starts(with: "ru") {
+            return ["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"]
+        } else {
+            return ["M","T","W","T","F","S","S"]
+        }
+    }
     
     // MARK: - Initializer
     init(currentDate: Date, tasks: [TaskEntity]) {
@@ -45,13 +67,9 @@ final class CalendarGridViewModel: ObservableObject {
     }
     
     var days: [Date] {
-        (1...daysInMonth).map { day -> Date in
-            calendar.date(byAdding: .day, value: day - 1, to: firstDateOfMonth)!
+        (1...daysInMonth).compactMap { day in
+            calendar.date(byAdding: .day, value: day - 1, to: firstDateOfMonth)
         }
-    }
-    
-    var weekdaysArray: [String] {
-        weekdays
     }
     
     var currentWeekDates: [Date] {

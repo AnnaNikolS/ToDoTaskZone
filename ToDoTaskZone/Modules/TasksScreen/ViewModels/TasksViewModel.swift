@@ -32,6 +32,7 @@ final class TasksViewModel: ObservableObject {
         }
     }
     @Published var navigateToHome = false
+    @Published var locale: Locale
     
     // MARK: - Analytics Cache
     @Published private var cachedCompletedTasksCount: [Period: Int] = [:]
@@ -45,9 +46,11 @@ final class TasksViewModel: ObservableObject {
     private var calendarViewModel: CalendarGridViewModel?
     
     // MARK: - Initializer
-    init(container: NSPersistentContainer = PersistenceController.shared.container) {
+    init(container: NSPersistentContainer = PersistenceController.shared.container,
+         locale: Locale = Locale.current) {
         self.container = container
         self.context = container.viewContext
+        self.locale = locale
         fetchTasks()
         loadSelectedPeriod()
     }
@@ -122,8 +125,71 @@ final class TasksViewModel: ObservableObject {
     // MARK: - UI Helpers (для CalendarView)
     var dayMonthFormatter: DateFormatter {
         let formatter = DateFormatter()
-        formatter.dateFormat = "d MMMM yyyy"
+        formatter.locale = locale
+        formatter.setLocalizedDateFormatFromTemplate("d MMMM yyyy")
         return formatter
+    }
+    
+    var displayedDateRange: String {
+        let calendarVM = calendarViewModel
+        let today = Date()
+        
+        let singleDateFormatter = DateFormatter()
+        singleDateFormatter.locale = locale
+        singleDateFormatter.setLocalizedDateFormatFromTemplate("d MMMM yyyy")
+        
+        if let selected = calendarVM?.selectedDate {
+            return singleDateFormatter.string(from: selected)
+        }
+        
+        guard let calendarVM = calendarVM else {
+            return singleDateFormatter.string(from: today)
+        }
+        
+        let calendar = Calendar.current
+        
+        if showMiniCalendar {
+            guard let weekInterval = calendar.dateInterval(of: .weekOfMonth, for: calendarVM.currentDate) else {
+                return singleDateFormatter.string(from: today)
+            }
+            
+            if calendar.isDate(today, inSameDayAs: calendarVM.currentDate) ||
+                (today >= weekInterval.start && today <= weekInterval.end) {
+                return singleDateFormatter.string(from: today)
+            } else {
+                let start = weekInterval.start
+                let end = calendar.date(byAdding: .day, value: -1, to: weekInterval.end) ?? weekInterval.end
+                return localizedShortRange(from: start, to: end, locale: locale)
+            }
+        } else {
+            let monthFormatter = DateFormatter()
+            monthFormatter.locale = locale
+            monthFormatter.setLocalizedDateFormatFromTemplate("LLLL yyyy")
+            
+            return monthFormatter.string(from: calendarVM.currentDate)
+        }
+    }
+    
+    // MARK: - Private Helpers
+    private func localizedShortRange(from start: Date, to end: Date, locale: Locale) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.setLocalizedDateFormatFromTemplate("d MMM")
+        
+        let startString = formatter.string(from: start)
+        let endString = formatter.string(from: end)
+        
+        let startYear = Calendar.current.component(.year, from: start)
+        let endYear = Calendar.current.component(.year, from: end)
+        let currentYear = Calendar.current.component(.year, from: Date())
+        
+        if startYear != endYear {
+            return "\(startString) \(startYear) - \(endString) \(endYear)"
+        }
+        if endYear != currentYear {
+            return "\(startString) - \(endString) \(endYear)"
+        }
+        return "\(startString) - \(endString)"
     }
     
     var endRadius: CGFloat {

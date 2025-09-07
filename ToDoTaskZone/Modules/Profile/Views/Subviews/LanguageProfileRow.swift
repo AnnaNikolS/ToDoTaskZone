@@ -14,8 +14,10 @@ struct LanguageProfileRow: View, Identifiable {
     private var selectedLanguage: Binding<String> {
         Binding(
             get: {
-                let lang = UserDefaults.standard.string(forKey: "selectedLanguage") ?? Locale.preferredLanguages.first ?? "ru"
-                return lang
+                let saved = UserDefaults.standard.string(forKey: "selectedLanguage")
+                    ?? Locale.preferredLanguages.first
+                    ?? "ru"
+                return Locale(identifier: saved).language.languageCode?.identifier ?? "ru"
             },
             set: { newValue in
                 languageManager.setLanguage(newValue)

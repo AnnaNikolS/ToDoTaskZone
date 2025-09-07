@@ -32,7 +32,7 @@ struct ChangeNameModalView: View {
                     .font(.headline)
                     .foregroundColor(Color(UIColor.legendTextColor))
                     .padding(.bottom, 8)
-                TextField("", text: $tempName)
+                TextField("emptyString".localized, text: $tempName)
                     .textFieldStyle(RoundedBorderTextFieldStyle())
                     .padding(.horizontal)
                 HStack(spacing: 8) {

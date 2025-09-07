@@ -14,7 +14,10 @@ final class LanguageManager: ObservableObject {
     init() {
         let preferred = Locale.preferredLanguages.first ?? "ru"
         let saved = UserDefaults.standard.string(forKey: "selectedLanguage") ?? preferred
-        self.locale = Locale(identifier: saved)
+        
+        let code = Locale(identifier: saved).language.languageCode?.identifier ?? "ru"
+        
+        self.locale = Locale(identifier: code)
     }
     
     func setLanguage(_ language: String) {
@@ -24,8 +27,10 @@ final class LanguageManager: ObservableObject {
     }
     
     static var currentBundle: Bundle {
-        let lang = UserDefaults.standard.string(forKey: "selectedLanguage") ?? Locale.preferredLanguages.first ?? "ru"
-        if let path = Bundle.main.path(forResource: lang, ofType: "lproj"),
+        let saved = UserDefaults.standard.string(forKey: "selectedLanguage") ?? Locale.preferredLanguages.first ?? "ru"
+        let code = Locale(identifier: saved).language.languageCode?.identifier ?? "ru"
+        
+        if let path = Bundle.main.path(forResource: code, ofType: "lproj"),
            let bundle = Bundle(path: path) {
             return bundle
         }

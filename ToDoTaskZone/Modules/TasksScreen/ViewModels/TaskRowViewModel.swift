@@ -12,6 +12,7 @@ final class TaskRowViewModel: ObservableObject {
     @Published var task: TaskEntity
     @Published var isCompleted: Bool
     @Published var showAlert = false
+    @Published var pendingCompletion = false
     
     private let tasksViewModel: TasksViewModel
     
@@ -24,8 +25,14 @@ final class TaskRowViewModel: ObservableObject {
     
     // MARK: - Methods
     func completeTask() {
+        pendingCompletion = true
+        tasksViewModel.completeTask(task)
+    }
+    
+    func completeTaskWithAnimation() {
         isCompleted = true
         task.completed = true
+        pendingCompletion = false
         tasksViewModel.completeTask(task)
     }
     

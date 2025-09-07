@@ -13,17 +13,17 @@ struct TaskRowView: View {
     
     @State private var isDisappearing = false
     @State private var showCheckmark = false
+    @State private var isDeleting = false
     
     // MARK: - Body
     var body: some View {
         HStack {
             let category = viewModel.task.category
             VStack(alignment: .leading, spacing: 8) {
-                // TODO: с локалью разобраться
-                Text(viewModel.task.title?.isEmpty == false ? viewModel.task.title! : String(localized: "no_title"))
+                Text(viewModel.task.title?.isEmpty == false ? viewModel.task.title! : "no_title".localized)
                     .font(.title2)
                     .padding(.vertical, -4)
-                Text(viewModel.task.details?.isEmpty == false ? viewModel.task.details! : String(localized: "no_details"))
+                Text(viewModel.task.details?.isEmpty == false ? viewModel.task.details! : "no_details".localized)
                     .foregroundStyle(.gray)
                     .padding(.vertical, -4)
                 HStack(spacing: 4) {
@@ -40,49 +40,53 @@ struct TaskRowView: View {
             Spacer()
             if !viewModel.isCompleted && !showCheckmark {
                 Button {
-                    withAnimation(.spring(response: 0.4)) {
+                    withAnimation(.spring(response: 0.5)) {
                         showCheckmark = true
                     }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                        withAnimation(.easeInOut(duration: 0.5)) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        withAnimation(.easeInOut(duration: 0.3)) {
                             isDisappearing = true
                         }
                     }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
-                        withAnimation {
-                            viewModel.completeTask()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        withAnimation(.bouncy(duration: 0.3)) {
+                            viewModel.completeTaskWithAnimation()
                         }
                     }
                 } label: {
-                    Image(systemName: "checkmark.circle")
-                        .font(.title)
+                    Image(systemName: "checkmark.seal")
+                        .font(.system(size: 24))
                         .foregroundColor(.gray)
                 }
             } else {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.title)
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: 24))
                     .foregroundColor(.green)
                     .transition(.scale)
             }
-            Button(role: .destructive) {
-                viewModel.showAlert = true
-            } label: {
-                Image(systemName: "trash")
-                    .font(.title2)
-            }
-            .alert("Delete Task?",
-                   isPresented: $viewModel.showAlert) {
-                Button("Delete", role: .destructive) {
-                    viewModel.confirmDelete()
-                }
-                Button("Cancel", role: .cancel) { }
-            }
         }
         .padding(12)
-        .background(Color(UIColor.secondarySystemBackground))
-        .cornerRadius(12)
-        .opacity(isDisappearing ? 0 : 1)
-        .scaleEffect(isDisappearing ? 0.95 : 1)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(UIColor.secondarySystemBackground).opacity(0.65))
+        )
+        .opacity(isDisappearing || isDeleting ? 0 : 1)
+        .scaleEffect(isDisappearing || isDeleting ? 0.95 : 1)
+        .contextMenu {
+            Button("Edit".localized) {
+                // TODO: Логика редактирования
+            }
+            Button("Delete".localized, role: .destructive) {
+                withAnimation(.spring(response: 0.5)) {
+                    isDeleting = true
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    withAnimation(.bouncy(duration: 0.3)) {
+                        viewModel.confirmDelete()
+                    }
+                }
+            }
+        }
         .animation(.easeInOut(duration: 0.5), value: isDisappearing)
         .transition(.asymmetric(insertion: .opacity.combined(with: .scale),
                                 removal: .opacity.combined(with: .scale)))

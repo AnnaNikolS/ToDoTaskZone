@@ -133,35 +133,6 @@ struct TasksView: View {
     }
 }
 
-// MARK: - Task Section View
-struct TaskSectionView: View {
-    let priority: Priority
-    let tasks: [TaskEntity]
-    let color: Color
-    @EnvironmentObject var tasksViewModel: TasksViewModel
-    
-    var body: some View {
-        if !tasks.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(priority.localizedName)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(color)
-                    .textCase(.uppercase)
-                    .padding(.horizontal, 28)
-                
-                ForEach(tasks, id: \.id) { task in
-                    TaskRowView(
-                        viewModel: TaskRowViewModel(task: task, tasksViewModel: tasksViewModel)
-                    )
-                    .padding(.horizontal)
-                    .animation(.easeInOut, value: task.completed)
-                }
-            }
-            .padding(.top, 8)
-        }
-    }
-}
-
 #Preview {
     let vc = TasksViewModel()
     TasksView(

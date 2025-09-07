@@ -34,7 +34,7 @@ struct AddTaskView: View {
                 Section("Priority & Category") {
                     Picker("Priority", selection: $priority) {
                         ForEach(Priority.allCases) { p in
-                            Text(p.rawValue).tag(p)
+                            Text(p.localizedName).tag(p)
                         }
                     }
                     HStack {
@@ -45,14 +45,14 @@ struct AddTaskView: View {
                                 Button {
                                     category = c
                                 } label: {
-                                    Label(c.rawValue, systemImage: c.iconName)
+                                    Label(c.localizedName, systemImage: c.iconName)
                                         .foregroundColor(c.color)
                                 }
                             }
                         } label: {
                             HStack(spacing: 6) {
                                 Image(systemName: category.iconName)
-                                Text(category.rawValue)
+                                Text(category.localizedName)
                             }
                             .foregroundColor(category.color)
                             .padding(.horizontal, 8)

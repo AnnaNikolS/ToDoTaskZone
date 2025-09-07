@@ -11,18 +11,19 @@ struct CategoryInsightCard: View {
     // MARK: - Properties
     @EnvironmentObject var viewModel: TasksViewModel
     @EnvironmentObject var trendViewModel: TrendViewModel
+    @EnvironmentObject var languageManager: LanguageManager
     
     // MARK: - Body
     var body: some View {
         let category = viewModel.mostActiveCategory(in: viewModel.selectedPeriod)
-        
         VStack {
             if let category = category, category != .notSelected {
                 HStack(spacing: 8) {
                     Image(systemName: category.iconName)
                         .foregroundStyle(category.color)
                         .font(.title2)
-                    Text("Category \(category.rawValue.prefix(15)) is your most active.")
+                    let truncated = String(category.localizedName.prefix(15)).trimmingCharacters(in: .whitespaces)
+                    Text("category_most_active_truncated".localized(with: truncated))
                         .font(.headline)
                         .foregroundStyle(.primary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -63,5 +64,5 @@ struct CategoryInsightCard: View {
     CategoryInsightCard()
         .environmentObject(TasksViewModel())
         .environmentObject(TrendViewModel())
+        .environmentObject(LanguageManager())
 }
-

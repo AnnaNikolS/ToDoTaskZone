@@ -9,12 +9,13 @@ import SwiftUI
 
 @main
 struct TaskZoneApp: App {
-    let persistenceController = PersistenceController.shared
-    
+    @StateObject private var languageManager = LanguageManager()
+
     var body: some Scene {
         WindowGroup {
             TaskMainView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                .environmentObject(languageManager)
+                .environment(\.locale, languageManager.locale)
         }
     }
 }

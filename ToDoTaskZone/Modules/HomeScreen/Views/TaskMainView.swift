@@ -22,6 +22,7 @@ struct TaskMainView: View {
                 .tag(0)
                 .environmentObject(tasksViewModel)
                 .onAppear {
+                    UINavigationBarAppearance.setupAnalyticsNavigationBarAppearance()
                     tasksViewModel.setCalendarViewModel(calendarViewModel)
                 }
             AnalyticsView()

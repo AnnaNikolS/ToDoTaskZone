@@ -25,31 +25,27 @@ struct CompletedTodayCard: View {
         totalTasks > 0 ? Double(completedTasks) / Double(totalTasks) : 0
     }
     
-    private var motivationPhrase: String {
+    private var motivationPhrase: LocalizedStringKey {
         // MARK: - Motivation Phrase Logic
         switch completionPercentage {
         case 0:
-            return """
-Not started today? 
-Start now!
-"""
+            return "Not started"
         case 0..<0.1:
-            return "Today, you’ve just begun — great start!"
+            return "great start"
         case 0.1..<0.3:
-            return "You’re off to a good start today — keep going!"
+            return "good start today"
         case 0.3..<0.5:
-            return "Today, you’re making solid progress — don’t stop!"
+            return "solid progress"
         case 0.5..<0.7:
-            return "Halfway there today — keep the momentum!"
+            return "Halfway there today"
         case 0.7..<0.9:
-            return "Excellent effort today — you’re almost done!"
-        case 0.9...1:
-            return "Incredible work today — all tasks nearly complete!"
+            return "Excellent effort"
+        case 0.9..<1:
+            return "Incredible work"
+        case 1:
+            return "All tasks completed"
         default:
-            return """
-Not started today? 
-Start now!
-"""
+            return "Not started"
         }
     }
     

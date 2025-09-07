@@ -27,9 +27,8 @@ struct CalendarView: View {
                         changeDate(by: -1)
                     }, systemImage: "chevron.left")
                     Spacer()
-                    Text(viewModel.dayMonthFormatter.string(from: calendarViewModel.currentDate))
+                    Text(viewModel.displayedDateRange)
                         .font(.system(size: 20))
-                        .font(.caption)
                         .foregroundStyle(.white)
                     Spacer()
                     navigationButton(action: {

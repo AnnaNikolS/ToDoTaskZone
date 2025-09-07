@@ -10,6 +10,7 @@ import Charts
 
 struct BarChartCompletedTasksView: View {
     @EnvironmentObject var tasksViewModel: TasksViewModel
+    @EnvironmentObject var languageManager: LanguageManager
     
     // MARK: - Input
     let initialPeriod: Period
@@ -43,16 +44,22 @@ struct BarChartCompletedTasksView: View {
     
     private var periodRangeString: String {
         let calendar = Calendar.current
+        dateFormatter.locale = languageManager.locale
+        monthFormatter.locale = languageManager.locale
+        
         switch selectedPeriod {
         case .week:
             let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: currentStartDate))!
             let weekEnd = calendar.date(byAdding: .day, value: 6, to: weekStart)!
-            return "\(dateFormatter.string(from: weekStart)) - \(dateFormatter.string(from: weekEnd))"
+            let startStr = dateFormatter.string(from: weekStart)
+            let endStr = dateFormatter.string(from: weekEnd)
+            return "week_range_format".localized(with: startStr, endStr)
         case .month:
-            return monthFormatter.string(from: currentStartDate)
+            let monthStr = monthFormatter.string(from: currentStartDate)
+            return "month_format".localized(with: monthStr)
         case .year:
             let year = calendar.component(.year, from: currentStartDate)
-            return "\(year)"
+            return "year_format".localized(with: String(year))
         }
     }
     
@@ -96,6 +103,7 @@ struct BarChartCompletedTasksView: View {
                         Text(periodRangeString)
                             .font(.headline)
                             .foregroundColor(.primary)
+                            .id(languageManager.locale.identifier)
                         Spacer()
                         Button(action: {
                             withAnimation {
@@ -122,7 +130,7 @@ struct BarChartCompletedTasksView: View {
                     )
                 }
             }
-            .navigationTitle("Completed tasks")
+            .navigationTitle("Completed tasks for details chart")
         }
         .onChange(of: selectedPeriod) { _ in
             currentStartDate = Date()

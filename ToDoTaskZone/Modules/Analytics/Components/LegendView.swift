@@ -21,7 +21,7 @@ struct LegendView: View {
                     Circle()
                         .fill(category.color)
                         .frame(width: 10, height: 10)
-                    Text(category == .notSelected ? "Other" : category.rawValue)
+                    Text(category == .notSelected ? "Other".localized : category.localizedName)
                         .font(.subheadline)
                 }
             }

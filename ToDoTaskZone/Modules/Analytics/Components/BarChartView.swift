@@ -12,6 +12,7 @@ struct BarChartView: View {
     let data: [BarChartData]
     let period: Period
     @Binding var selectedDate: Date?
+    @EnvironmentObject var languageManager: LanguageManager
     
     // MARK: - Date Formatter
     private let dateFormatter: DateFormatter = {
@@ -21,7 +22,8 @@ struct BarChartView: View {
     
     // MARK: - Formatted Data
     private var formattedData: [(label: String, date: Date, value: Int)] {
-        data.map { item in
+        configureDateFormatter()
+        return data.map { item in
             (label: label(for: item.date), date: item.date, value: item.value)
         }
     }
@@ -55,6 +57,7 @@ struct BarChartView: View {
         .chartYScale(domain: 0 ... (data.map { Double($0.value) }.max() ?? 0) + 0.5)
         .frame(height: 200)
         .padding(.horizontal)
+        .id(languageManager.locale.identifier)
         .onTapGesture {
             selectedDate = nil
         }
@@ -86,15 +89,27 @@ struct BarChartView: View {
         }
     }
     
-    // MARK: - Label Formatter
-    private func label(for date: Date) -> String {
+    // MARK: - Configure DateFormatter
+    private func configureDateFormatter() {
+        dateFormatter.locale = languageManager.locale
+        if languageManager.locale.identifier.hasPrefix("ru") {
+            dateFormatter.shortMonthSymbols = ["Я", "Ф", "М", "А", "М", "И", "И", "А", "С", "О", "Н", "Д"]
+        } else {
+            dateFormatter.shortMonthSymbols = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        }
         dateFormatter.dateFormat = {
             switch period {
-            case .week: return "E"   // Mon, Tue, ...
-            case .month: return "d"  // 1, 2, 3...
-            case .year: return "MMM" // Jan, Feb, ...
+            case .week: return "E"
+            case .month: return "d"
+            case .year: return "MMM"
             }
         }()
-        return dateFormatter.string(from: date)
+    }
+    
+    // MARK: - Label Formatter
+    private func label(for date: Date) -> String {
+        configureDateFormatter()
+        let result = dateFormatter.string(from: date)
+        return result
     }
 }

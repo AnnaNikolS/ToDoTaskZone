@@ -21,11 +21,13 @@ struct CategoryCardView: View {
         }
         
         let filtered = mapped.filter { $0.count > 0 }
-        let sorted = filtered.sorted {
-            if $0.count == $1.count {
-                return $0.category.rawValue < $1.category.rawValue
+        let sorted = filtered.sorted { item1, item2 in
+            if item1.count != item2.count {
+                return item1.count > item2.count
             }
-            return $0.count > $1.count
+            let name1 = NSLocalizedString(item1.category.rawValue, comment: "")
+            let name2 = NSLocalizedString(item2.category.rawValue, comment: "")
+            return name1 < name2
         }
         let top3 = sorted.prefix(3)
         
@@ -89,10 +91,10 @@ struct CategoryCardView: View {
                         Circle()
                             .fill(item.category.color)
                             .frame(width: 8, height: 8)
-                        Text(item.category == .notSelected ? "Other" : item.category.rawValue)
+                        Text(item.category == .notSelected ? "Other".localized : item.category.localizedName)
                             .font(.headline)
                             .minimumScaleFactor(0.8)
-                        Text("\(item.count) (\(Int(item.percentage))%)")
+                        Text("\(Int(item.percentage))%")
                             .font(.headline.bold())
                             .minimumScaleFactor(0.8)
                     }

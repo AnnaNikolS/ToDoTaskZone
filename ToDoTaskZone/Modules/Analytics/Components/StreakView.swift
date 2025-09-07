@@ -10,7 +10,7 @@ import SwiftUI
 struct StreakView: View {
     // MARK: - Properties
     let streak: Int
-    let motivationPhrase: String
+    let motivationPhrase: LocalizedStringKey
     
     // MARK: - Body
     var body: some View {
